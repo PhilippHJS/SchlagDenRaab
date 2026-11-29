@@ -18,9 +18,11 @@
 // Städte über ihre direkten Klassen (Unterklassen-Pfade sind auf dem Wikidata-Server zu langsam)
 const CITY_CLASSES = 'wd:Q515 wd:Q1549591 wd:Q1637706 wd:Q5119 wd:Q200250';
 
+// Souveräne Staaten mit ISO-Code. Dänemark (Q35) und die Niederlande (Q55) sind in Wikidata
+// nur „Land“ (das Königreich ist der Staat), deshalb explizit dabei.
 const STATES = `
   ?i wdt:P297 ?iso .
-  { ?i wdt:P31 wd:Q3624078 } UNION { ?i wdt:P463 wd:Q1065 }
+  { ?i wdt:P31 wd:Q3624078 } UNION { ?i wdt:P463 wd:Q1065 } UNION { VALUES ?i { wd:Q35 wd:Q55 } }
   FILTER NOT EXISTS { ?i wdt:P576 [] }`;
 
 const POP = { p: 'P1082', kind: 'quantityRaw' };
@@ -30,11 +32,12 @@ const COUNTRY = { p: 'P17', kind: 'entity' };
 const CAPITAL = { p: 'P36', kind: 'entity' };
 
 const occupation = (q) => `?i wdt:P106 wd:${q} ; wdt:P31 wd:Q5 .`;
+// Mitgliedschaft ohne Enddatum; Königreich Dänemark/Niederlande werden später auf das Land abgebildet
 const memberNow = (org) => `
   ?i p:P463 ?st . ?st ps:P463 wd:${org} .
   FILTER NOT EXISTS { ?st pq:P582 [] }
-  ?i wdt:P31 wd:Q3624078 .`;
-const positionHeld = (pos) => `?i p:P39/ps:P39 wd:${pos} .`;
+  FILTER(EXISTS { ?i wdt:P297 [] } || ?i IN (wd:Q756617, wd:Q29999))`;
+const positionHeld = (pos) => `?i p:P39/ps:P39 wd:${pos} ; wdt:P31 wd:Q5 .`;
 
 export const DATASETS = [
   // ---------- Länder & Regionen ----------
@@ -178,25 +181,26 @@ export const DATASETS = [
   {
     name: 'gemaelde',
     base: '?i wdt:P31 wd:Q3305213 .',
-    minSitelinks: 35,
+    minSitelinks: 25,
     props: { maler: { p: 'P170', kind: 'entity' }, entstehung: { p: 'P571', kind: 'time' } },
   },
   {
     name: 'opern',
-    base: '?i wdt:P31 wd:Q1344 .',
+    // Opern sind „dramatisch-musikalisches Werk“ mit Genre Oper (oder Unterart)
+    base: '?i wdt:P31 wd:Q58483083 . ?i wdt:P136/wdt:P279* wd:Q1344 .',
     minSitelinks: 25,
     props: { komponist: { p: 'P86', kind: 'entity' }, urauffuehrung: { p: 'P1191', kind: 'time' } },
   },
   {
     name: 'alben',
     base: '?i wdt:P31 wd:Q482994 .',
-    minSitelinks: 45,
+    minSitelinks: 30,
     props: { interpret: { p: 'P175', kind: 'entity' }, datum: { p: 'P577', kind: 'time' } },
   },
   {
     name: 'songs',
-    base: ['?i wdt:P31 wd:Q134556 .', '?i wdt:P31 wd:Q7366 .'],
-    minSitelinks: 40,
+    base: ['?i wdt:P31 wd:Q134556 .', '?i wdt:P31 wd:Q7366 .', '?i wdt:P31 wd:Q55850593 .'],
+    minSitelinks: 25,
     props: { interpret: { p: 'P175', kind: 'entity' }, datum: { p: 'P577', kind: 'time' } },
   },
   {
@@ -235,5 +239,5 @@ export const DATASETS = [
   { name: 'bundeskanzler', base: positionHeld('Q4970706'), minSitelinks: 0, aliases: true, props: {} },
   { name: 'bundespraesidenten', base: positionHeld('Q25223'), minSitelinks: 0, aliases: true, props: {} },
   { name: 'us_praesidenten', base: positionHeld('Q11696'), minSitelinks: 0, aliases: true, props: {} },
-  { name: 'nationalparks_de', base: '?i wdt:P31 wd:Q46169 ; wdt:P17 wd:Q183 .', minSitelinks: 0, aliases: true, props: {} },
+  { name: 'nationalparks_de', base: '?i wdt:P17 wd:Q183 ; wdt:P31 ?t . ?t wdt:P279* wd:Q46169 .', minSitelinks: 0, aliases: true, props: {} },
 ];

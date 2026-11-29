@@ -75,6 +75,30 @@ async function sparql(query, label) {
   throw new Error(`${label}: ${lastErr?.message}`);
 }
 
+// Wikidata-API (Hauptdatenbank) – ergänzt Namen/Aliase, die im Abfragedienst manchmal fehlen
+const API = 'https://www.wikidata.org/w/api.php';
+async function apiEntities(ids, props) {
+  const out = {};
+  for (let k = 0; k < ids.length; k += 50) {
+    const chunk = ids.slice(k, k + 50);
+    const url = `${API}?action=wbgetentities&format=json&props=${props}&languages=de%7Cmul%7Cen&ids=${chunk.join('%7C')}`;
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      try {
+        queryCount++;
+        const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error.info);
+        for (const [id, ent] of Object.entries(json.entities ?? {})) out[id] = ent;
+        break;
+      } catch (err) {
+        if (attempt === 4) throw new Error(`API: ${err.message}`);
+        await sleep(3000 * attempt);
+      }
+    }
+  }
+  return out;
+}
+
 const values = (ids) => `VALUES ?i { ${ids.map((id) => 'wd:' + id).join(' ')} }`;
 
 function propQuery(ids, prop) {
@@ -96,9 +120,10 @@ function propQuery(ids, prop) {
         ?tv wikibase:timeValue ?t ; wikibase:timePrecision ?prec .
         FILTER(?rank != wikibase:DeprecatedRank) }`;
     case 'entity':
-      return `SELECT ?i ?o ?oLabel ?osl WHERE { ${v}
+      return `SELECT ?i ?o ?oLabel ?oMul ?osl WHERE { ${v}
         ?i wdt:${prop.p} ?o .
         OPTIONAL { ?o rdfs:label ?oLabel . FILTER(LANG(?oLabel) = "de") }
+        OPTIONAL { ?o rdfs:label ?oMul . FILTER(LANG(?oMul) = "mul") }
         OPTIONAL { ?o wikibase:sitelinks ?osl } }`;
     case 'string':
       return `SELECT ?i ?v WHERE { ${v} ?i wdt:${prop.p} ?v . }`;
@@ -123,7 +148,7 @@ function convertRow(kind, row) {
     case 'time':
       return { t: row.t, prec: Number(row.prec), rank: row.rank?.split('#')[1]?.replace('Rank', '') };
     case 'entity':
-      return row.o.startsWith('Q') ? { id: row.o, label: row.oLabel ?? null, sl: row.osl ? Number(row.osl) : 0 } : null;
+      return row.o.startsWith('Q') ? { id: row.o, label: row.oLabel ?? row.oMul ?? null, sl: row.osl ? Number(row.osl) : 0 } : null;
     case 'coord':
       return /^Point/.test(row.v) && !/<http/.test(row.v) ? parseCoord(row.v) : null; // nur Erde
     default:
@@ -152,11 +177,25 @@ async function fetchDataset(ds, log) {
   for (let k = 0; k < ids.length; k += CHUNK) chunks.push(ids.slice(k, k + CHUNK));
 
   for (const chunk of chunks) {
+    // Seit 2024 stehen sprachübergreifend gleiche Namen unter „mul“ statt unter „de“
     const rows = await sparql(
-      `SELECT ?i ?label WHERE { ${values(chunk)} ?i rdfs:label ?label . FILTER(LANG(?label) = "de") }`,
+      `SELECT ?i ?label (LANG(?label) AS ?lang) WHERE { ${values(chunk)} ?i rdfs:label ?label . FILTER(LANG(?label) IN ("de", "mul")) }`,
       `${ds.name} Namen`,
     );
-    for (const r of rows) items[r.i].label = r.label;
+    for (const r of rows) if (r.lang === 'de' || !items[r.i].label) items[r.i].label = r.label;
+  }
+  const unlabeled = ids.filter((id) => !items[id].label);
+  if (unlabeled.length) {
+    const ents = await apiEntities(unlabeled, 'labels');
+    let fixed = 0;
+    for (const id of unlabeled) {
+      const label = ents[id]?.labels?.de?.value ?? ents[id]?.labels?.mul?.value;
+      if (label) {
+        items[id].label = label;
+        fixed++;
+      }
+    }
+    log.push(`- Namen über die Wikidata-API ergänzt: ${fixed}`);
   }
   for (const id of ids) if (!items[id].label) delete items[id];
   const named = Object.keys(items);
@@ -181,20 +220,33 @@ async function fetchDataset(ds, log) {
     log.push(`- ${key} (${prop.p}): ${filled}`);
   }
 
-  if (ds.aliases) {
-    for (const chunk of namedChunks) {
-      const rows = await sparql(
-        `SELECT ?i ?a WHERE { ${values(chunk)}
-          { ?i skos:altLabel ?a . FILTER(LANG(?a) IN ("de", "en")) }
-          UNION { ?i rdfs:label ?a . FILTER(LANG(?a) = "en") } }`,
-        `${ds.name} Aliase`,
-      );
-      for (const r of rows) {
-        const it = items[r.i];
-        if (!it) continue;
-        it.aliases ??= [];
-        if (!it.aliases.includes(r.a) && r.a !== it.label) it.aliases.push(r.a);
+  // Fehlende Namen verknüpfter Elemente (z. B. Hauptstadt) über die API ergänzen
+  const missingEnt = new Set();
+  for (const it of Object.values(items)) {
+    for (const [k, arr] of Object.entries(it.props)) {
+      if (ds.props[k]?.kind !== 'entity') continue;
+      for (const v of arr) if (!v.label) missingEnt.add(v.id);
+    }
+  }
+  if (missingEnt.size) {
+    const ents = await apiEntities([...missingEnt], 'labels');
+    for (const it of Object.values(items)) {
+      for (const [k, arr] of Object.entries(it.props)) {
+        if (ds.props[k]?.kind !== 'entity') continue;
+        for (const v of arr) if (!v.label) v.label = ents[v.id]?.labels?.de?.value ?? ents[v.id]?.labels?.mul?.value ?? null;
       }
+    }
+    log.push(`- Namen verknüpfter Elemente über die API ergänzt: ${missingEnt.size}`);
+  }
+
+  if (ds.aliases) {
+    const ents = await apiEntities(named, 'labels|aliases');
+    for (const id of named) {
+      const ent = ents[id];
+      if (!ent) continue;
+      const it = items[id];
+      const forms = [ent.labels?.en?.value, ent.labels?.mul?.value, ...['de', 'mul', 'en'].flatMap((l) => (ent.aliases?.[l] ?? []).map((a) => a.value))];
+      it.aliases = [...new Set(forms.filter((f) => f && f !== it.label))];
     }
   }
 
