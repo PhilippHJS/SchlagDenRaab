@@ -455,7 +455,7 @@ yearCat('verein-gruendung', 'Fußballvereine', 'fussballvereine', 'gruendung', '
 
 // Berufe, die bei Sport-/Pop-Personen auf eine Fehlzuordnung hindeuten (z. B. Politiker mit Hobby)
 const hasJob = (r, ids) => (r.props.beruf ?? []).some((b) => ids.includes(b.id));
-const POLITICIAN = ['Q82955'];
+const POLITICIAN = ['Q82955', 'Q1028181', 'Q4964182'];
 const NOT_ATHLETE = ['Q82955', 'Q36180', 'Q4964182', 'Q1622272', 'Q49757', 'Q33999', 'Q10800557', 'Q177220', 'Q639669', 'Q2526255'];
 const PERSON_YEARS = { asc: 'vom ältesten zum jüngsten', desc: 'vom jüngsten zum ältesten' };
 const personMore = { more: '{a} ist jünger als {b}.', less: '{a} ist älter als {b}.' };
@@ -468,7 +468,7 @@ yearCat('sportler-geburt', 'Sportler', 'sportler', 'geburt', 'unique', {
   schaetzen: 'In welchem Jahr wurde diese Person geboren?',
   sortieren: { subject: 'diese Sportler', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
   vergleich: personMore,
-}, (r) => firstLabel(r.props.sport), 200, 1900, { filter: (r) => !hasJob(r, NOT_ATHLETE) });
+}, (r) => firstLabel(r.props.sport), 200, 1900, { filter: (r) => r.props.beruf?.length && !hasJob(r, NOT_ATHLETE) });
 
 const olympiaEditions = entries('olympia').map((o) => {
   const y = year(o.props.start, 'min') ?? year(o.props.datum, 'min');
@@ -720,7 +720,7 @@ const countryRelFrom = (cfg, list, getIds) =>
 entityRel({ id: 'verein-stadion', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Stadion', prompt: 'Ordnet jedem Verein sein Heimstadion zu.', stimmt: 'Das Heimstadion von {l} ist {r}.' }, 'fussballvereine', 'stadion', 200);
 countryRel({ id: 'verein-land', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Land', prompt: 'Ordnet jeden Verein seinem Land zu.', stimmt: '{l} kommt aus {r.dat}.' }, 'fussballvereine', 'land', 200);
 countryRel({ id: 'fussballer-land', title: 'Fußballer', leftTitle: 'Fußballer', rightTitle: 'Nationalmannschaft', prompt: 'Ordnet jeden Fußballer seiner Nationalmannschaft zu.', stimmt: '{l} spielt bzw. spielte für {r.dat}.', single: true }, 'fussballspieler', 'land', 200, (r) => !hasJob(r, NOT_ATHLETE));
-entityRel({ id: 'sportler-sportart', title: 'Sportler', leftTitle: 'Sportler', rightTitle: 'Sportart', prompt: 'Ordnet jedem Sportler seine Sportart zu.', stimmt: 'Die Sportart von {l} ist {r}.', single: true }, 'sportler', 'sport', 250, (r) => !hasJob(r, NOT_ATHLETE));
+entityRel({ id: 'sportler-sportart', title: 'Sportler', leftTitle: 'Sportler', rightTitle: 'Sportart', prompt: 'Ordnet jedem Sportler seine Sportart zu.', stimmt: 'Die Sportart von {l} ist {r}.', single: true }, 'sportler', 'sport', 250, (r) => r.props.beruf?.length && !hasJob(r, NOT_ATHLETE));
 addRelation(
   { id: 'wm-gastgeber', title: 'Fußball-WM', leftTitle: 'Turnier', rightTitle: 'Gastgeber', prompt: 'Ordnet jeder Fußball-WM ihr Gastgeberland zu.', stimmt: 'Die {l} fand in {r.dat} statt.' },
   wmEditions.map((w) => ({ l: { id: w.id, label: `Fußball-WM ${w.year}` }, r: w.hosts.map(countryEnt), sl: w.sl })),
@@ -730,7 +730,12 @@ addRelation(
   olympiaEditions.map((o) => ({ l: { id: o.id, label: String(o.year) }, r: [ent(o.ort)], sl: o.sl })),
 );
 entityRel({ id: 'videospiel-entwickler', title: 'Videospiele', leftTitle: 'Spiel', rightTitle: 'Entwickler', prompt: 'Ordnet jedem Spiel seinen Entwickler zu.', stimmt: '„{l}“ wurde von {r} entwickelt.', single: true }, 'videospiele', 'entwickler', 250);
-entityRel({ id: 'konsole-hersteller', title: 'Spielkonsolen', leftTitle: 'Konsole', rightTitle: 'Hersteller', prompt: 'Ordnet jeder Konsole ihren Hersteller zu.', stimmt: 'Die {l} stammt von {r}.' }, 'konsolen', 'hersteller', 120);
+// Auftragsfertiger (Foxconn & Co.) sind keine „Hersteller“ im Quiz-Sinn
+const CONTRACT = /Foxconn|Flex|Wistron|Celestica|Pegatron|Jabil|Sanmina|Hon Hai/;
+addRelation(
+  { id: 'konsole-hersteller', title: 'Spielkonsolen', leftTitle: 'Konsole', rightTitle: 'Hersteller', prompt: 'Ordnet jeder Konsole ihren Hersteller zu.', stimmt: 'Die {l} stammt von {r}.', limit: 120, single: true },
+  entries('konsolen').map((k) => ({ l: { id: k.id, label: k.label }, r: named(k.props.hersteller).filter((h) => !CONTRACT.test(h.label)).map(ent), sl: k.sl })),
+);
 entityRel({ id: 'serie-sender', title: 'Fernsehserien', leftTitle: 'Serie', rightTitle: 'Sender', prompt: 'Ordnet jeder Serie ihren Sender bzw. Streamingdienst zu.', stimmt: '„{l}“ lief bei {r}.', single: true }, 'serien', 'sender', 200);
 entityRel({ id: 'erfindung-erfinder', title: 'Erfindungen & Entdeckungen', leftTitle: 'Erfindung/Entdeckung', rightTitle: 'Erfinder/Entdecker', prompt: 'Ordnet jeder Erfindung oder Entdeckung ihren Urheber zu.', stimmt: '{l} wurde von {r} erfunden bzw. entdeckt.', single: true }, 'erfindungen', 'erfinder', 250, (r) => !r.props.coord?.length && !stateById[r.id]);
 addRelation(

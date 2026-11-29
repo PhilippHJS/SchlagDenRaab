@@ -28,14 +28,15 @@ Chemische Elemente: 118
 - Fakten **element-ordnungszahl**: 118 (z. B. Gold=79, Eisen=26, Silber=47)
 - Fakten **verein-gruendung**: 200 (z. B. Real Madrid=1902, Manchester United=1878, FC Liverpool=1892)
 - Fakten **fussballer-geburt**: 200 (z. B. Lionel Messi=1987, Cristiano Ronaldo=1985, Neymar=1992)
-- Fakten **sportler-geburt**: 83 (z. B. Donald Trump=1946, Wladimir Wladimirowitsch Putin=1952, George W. Bush=1946)
+- Fakten **sportler-geburt**: 0
+- ⚠️ Kategorie sportler-geburt zu klein (0) – ausgelassen
 - Fakten **olympia-jahr**: 15 (z. B. Sommerspiele in Rio de Janeiro=2016, Sommerspiele in Peking=2008, Sommerspiele in Athen=1896)
 Fußball-WMs: 26
 - Fakten **serie-start**: 154 (z. B. Game of Thrones=2011, Liv und Maddie=2013, The Big Bang Theory=2007)
 - Fakten **videospiel-jahr**: 110 (z. B. Minecraft=2009, Grand Theft Auto V=2013, Tetris=1985)
 - Fakten **konsole-jahr**: 118 (z. B. Wii=2006, Xbox 360=2005, PlayStation 4=2013)
-- Fakten **schauspieler-geburt**: 245 (z. B. Charlie Chaplin=1889, Salvador Dalí=1904, Marilyn Monroe=1926)
-- Fakten **musiker-geburt**: 161 (z. B. Michael Jackson=1958, Charlie Chaplin=1889, Marilyn Monroe=1926)
+- Fakten **schauspieler-geburt**: 232 (z. B. Charlie Chaplin=1889, Marilyn Monroe=1926, Shakira=1977)
+- Fakten **musiker-geburt**: 156 (z. B. Michael Jackson=1958, Charlie Chaplin=1889, Marilyn Monroe=1926)
 - Fakten **pokedex**: 250 (z. B. Pikachu=25, Bisasam=1, Glumanda=4)
 - Fakten **ereignis-jahr**: 95 (z. B. Französische Revolution=1789, Koreakrieg=1950, Russische Revolution=1917)
 - Fakten **erfindung-jahr**: 250 (z. B. Computer=1945, Uranus=1781, Neptun=1846)
@@ -69,11 +70,12 @@ Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
 - Zuordnung **verein-stadion**: 200 (z. B. Real Madrid → Bernabéu; Manchester United → Old Trafford)
 - Zuordnung **verein-land**: 200 (z. B. Real Madrid → Spanien; Manchester United → Vereinigtes Königreich)
 - Zuordnung **fussballer-land**: 200 (z. B. Lionel Messi → Argentinien; Cristiano Ronaldo → Portugal)
-- Zuordnung **sportler-sportart**: 78 (z. B. Donald Trump → Golf; Platon → Pale)
+- Zuordnung **sportler-sportart**: 0
+- ⚠️ Zuordnung sportler-sportart zu klein – ausgelassen
 - Zuordnung **wm-gastgeber**: 23 (z. B. Fußball-WM 2018 → Russland; Fußball-WM 2014 → Brasilien)
 - Zuordnung **olympia-ort**: 26 (z. B. 2012 → London; 2016 → Rio de Janeiro)
 - Zuordnung **videospiel-entwickler**: 80 (z. B. Grand Theft Auto: San Andreas → Rockstar North; Roblox → Roblox Corporation)
-- Zuordnung **konsole-hersteller**: 113 (z. B. Wii → Nintendo/Foxconn; Xbox 360 → Microsoft/Foxconn/Flex LTD/Wistron/Celestica)
+- Zuordnung **konsole-hersteller**: 102 (z. B. Wii → Nintendo; Xbox 360 → Microsoft)
 - Zuordnung **serie-sender**: 134 (z. B. Game of Thrones → HBO; Liv und Maddie → Disney Channel)
 - Zuordnung **erfindung-erfinder**: 250 (z. B. Computer → Charles Babbage; Uranus → Wilhelm Herschel)
 - Zuordnung **tier-taxon**: 105 (z. B. Löwe → Panthera leo; Mais → Zea mays)
@@ -113,4 +115,4 @@ Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
 - Liste **nintendo-konsolen**: 30
 - Liste **eu-sprachen**: 24 (erwartet 24)
 
-Fakten-Kategorien: 39, Zuordnungen: 38, Listen: 27, Orte: 4625
+Fakten-Kategorien: 38, Zuordnungen: 37, Listen: 27, Orte: 4625
