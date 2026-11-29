@@ -21,8 +21,8 @@ Bundesländer: 16
 - Fakten **band-gruendung**: 184 (z. B. The Beatles=1960, Carpenters=1969, Queen=1970)
 - Fakten **unternehmen-gruendung**: 153 (z. B. Google=1998, Apple Inc.=1976, Microsoft=1975)
 - Fakten **album-jahr**: 200 (z. B. Sgt. Pepper’s Lonely Hearts Club Band=1967, Abbey Road=1969, Thriller=1982)
-- Fakten **song-jahr**: 200 (z. B. Gangnam Style=2012, Bad Romance=2009, I Wanna Go=2011)
-- Fakten **oper-urauffuehrung**: 106 (z. B. Carmen=1875, Die Zauberflöte=1791, La traviata=1853)
+- Fakten **song-jahr**: 200 (z. B. Gangnam Style=2012, Bad Romance=2009, Alejandro=2010)
+- Fakten **oper-urauffuehrung**: 106 (z. B. Carmen=1875, Die Zauberflöte=1791, Madama Butterfly=1904)
 - Fakten **gemaelde-jahr**: 131 (z. B. Sternennacht=1889, Das Mädchen mit dem Perlenohrring=1665, Guernica=1937)
 Chemische Elemente: 118
 - Fakten **element-ordnungszahl**: 118 (z. B. Gold=79, Eisen=26, Silber=47)
@@ -46,7 +46,7 @@ Fußball-WMs: 26
 - ⚠️ Kategorie tier-gewicht zu klein (14) – ausgelassen
 - Entfernungen **entfernung-welt**: 120 Städte
 - Entfernungen **entfernung-de**: 60 Städte
-Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
+Orte: 4624 (Städte 3110, Berge 646, Bauwerke 868)
 - Zuordnung **land-hauptstadt**: 150 (z. B. Türkei → Ankara; Frankreich → Paris)
 - Zuordnung **bundesland-hauptstadt**: 14 (z. B. Bayern → München; Baden-Württemberg → Stuttgart)
 - Zuordnung **usstaat-hauptstadt**: 50 (z. B. Kalifornien → Sacramento; Hawaii → Honolulu)
@@ -80,10 +80,10 @@ Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
 - Zuordnung **gericht-herkunft**: 134 (z. B. Pizza → Italien; Sushi → Japan)
 - Zuordnung **kaese-herkunft**: 150 (z. B. Mozzarella → Italien; Parmesan → Italien)
 - Zuordnung **getraenk-herkunft**: 73 (z. B. Champagner → Frankreich; Sake → Japan)
-- Zuordnung **wort-en**: 94 (z. B. Sonne → sun; Mond → moon)
-- Zuordnung **wort-fr**: 98 (z. B. Sonne → soleil; Mond → lune)
-- Zuordnung **wort-es**: 97 (z. B. Auge → ojo; Gans → ganso)
-- Zuordnung **wort-it**: 101 (z. B. Sonne → sole; Mond → luna)
+- Zuordnung **wort-en**: 94 (z. B. Mond → moon; Wasser → water)
+- Zuordnung **wort-fr**: 98 (z. B. Mond → lune; Wasser → eau)
+- Zuordnung **wort-es**: 97 (z. B. Mond → luna; Wasser → agua)
+- Zuordnung **wort-it**: 101 (z. B. Mond → luna; Wasser → acqua)
 - Zuordnung **land-amtssprache**: 116 (z. B. Türkei → Türkisch; Frankreich → Französisch)
 - Liste **bundeslaender**: 16 (erwartet 16)
 - Liste **landeshauptstaedte**: 16 (erwartet 16)
@@ -113,4 +113,4 @@ Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
 - Liste **nintendo-konsolen**: 30
 - Liste **eu-sprachen**: 24 (erwartet 24)
 
-Fakten-Kategorien: 39, Zuordnungen: 38, Listen: 27, Orte: 4625
+Fakten-Kategorien: 39, Zuordnungen: 38, Listen: 27, Orte: 4624
