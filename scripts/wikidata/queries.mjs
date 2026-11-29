@@ -252,11 +252,11 @@ export const DATASETS = [
     // Nach Sportart aufgeteilt (eine Abfrage über alle wäre für den Server zu langsam).
     // Nicht-Sportler (Politiker mit Hobby …) filtert build-pools über den Beruf.
     // Tennis, Formel 1, Basketball, Boxen, Leichtathletik, Schwimmen, Radsport, Golf,
-    // Eishockey, Schach, Baseball, American Football, Handball, Fußball
-    base: ['Q847', 'Q1968', 'Q5372', 'Q32112', 'Q542', 'Q31920', 'Q53121', 'Q5377', 'Q41466', 'Q718', 'Q5369', 'Q41323', 'Q8418', 'Q2736'].map(
+    // Eishockey, Schach, Baseball, American Football, Handball (Fußball hat einen eigenen Datensatz)
+    base: ['Q847', 'Q1968', 'Q5372', 'Q32112', 'Q542', 'Q31920', 'Q53121', 'Q5377', 'Q41466', 'Q718', 'Q5369', 'Q41323', 'Q8418'].map(
       (sport) => `?i wdt:P641 wd:${sport} ; wdt:P31 wd:Q5 .`,
     ),
-    minSitelinks: 80,
+    minSitelinks: 45,
     props: { sport: { p: 'P641', kind: 'entity' }, geburt: { p: 'P569', kind: 'time' }, beruf: { p: 'P106', kind: 'entity' } },
   },
   {

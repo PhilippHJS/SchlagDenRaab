@@ -464,11 +464,16 @@ yearCat('fussballer-geburt', 'Fußballer', 'fussballspieler', 'geburt', 'unique'
   sortieren: { subject: 'diese Fußballer', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
   vergleich: personMore,
 }, (r) => firstLabel(r.props.land), 200, 1900, { filter: (r) => !hasJob(r, NOT_ATHLETE) && named(r.props.land).length });
+// Nur Personen, deren Beruf ein Sport ist (P641 haben auch Politiker mit Hobby, Schauspieler …).
+const ATHLETE = /(spieler|sportler|athlet|fahrer|boxer|läufer|schwimmer|ringer|turner|golfer|großmeister|kämpfer|reiter|springer)/i;
+const NOT_ATHLETE_LABEL = /(schau|darsteller|kommentator|funktionär|trainer|manager)/i;
+const isAthlete = (r) => (r.props.beruf ?? []).some((b) => b.label && ATHLETE.test(b.label) && !NOT_ATHLETE_LABEL.test(b.label))
+  && !hasJob(r, POLITICIAN) && !(r.props.sport ?? []).some((s) => s.id === 'Q2736');
 yearCat('sportler-geburt', 'Sportler', 'sportler', 'geburt', 'unique', {
   schaetzen: 'In welchem Jahr wurde diese Person geboren?',
   sortieren: { subject: 'diese Sportler', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
   vergleich: personMore,
-}, (r) => firstLabel(r.props.sport), 200, 1900, { filter: (r) => r.props.beruf?.length && !hasJob(r, NOT_ATHLETE) });
+}, (r) => firstLabel(r.props.sport), 200, 1900, { filter: isAthlete });
 
 const olympiaEditions = entries('olympia').map((o) => {
   const y = year(o.props.start, 'min') ?? year(o.props.datum, 'min');
@@ -720,7 +725,7 @@ const countryRelFrom = (cfg, list, getIds) =>
 entityRel({ id: 'verein-stadion', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Stadion', prompt: 'Ordnet jedem Verein sein Heimstadion zu.', stimmt: 'Das Heimstadion von {l} ist {r}.' }, 'fussballvereine', 'stadion', 200);
 countryRel({ id: 'verein-land', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Land', prompt: 'Ordnet jeden Verein seinem Land zu.', stimmt: '{l} kommt aus {r.dat}.' }, 'fussballvereine', 'land', 200);
 countryRel({ id: 'fussballer-land', title: 'Fußballer', leftTitle: 'Fußballer', rightTitle: 'Nationalmannschaft', prompt: 'Ordnet jeden Fußballer seiner Nationalmannschaft zu.', stimmt: '{l} spielt bzw. spielte für {r.dat}.', single: true }, 'fussballspieler', 'land', 200, (r) => !hasJob(r, NOT_ATHLETE));
-entityRel({ id: 'sportler-sportart', title: 'Sportler', leftTitle: 'Sportler', rightTitle: 'Sportart', prompt: 'Ordnet jedem Sportler seine Sportart zu.', stimmt: 'Die Sportart von {l} ist {r}.', single: true }, 'sportler', 'sport', 250, (r) => r.props.beruf?.length && !hasJob(r, NOT_ATHLETE));
+entityRel({ id: 'sportler-sportart', title: 'Sportler', leftTitle: 'Sportler', rightTitle: 'Sportart', prompt: 'Ordnet jedem Sportler seine Sportart zu.', stimmt: 'Die Sportart von {l} ist {r}.', single: true }, 'sportler', 'sport', 250, isAthlete);
 addRelation(
   { id: 'wm-gastgeber', title: 'Fußball-WM', leftTitle: 'Turnier', rightTitle: 'Gastgeber', prompt: 'Ordnet jeder Fußball-WM ihr Gastgeberland zu.', stimmt: 'Die {l} fand in {r.dat} statt.' },
   wmEditions.map((w) => ({ l: { id: w.id, label: `Fußball-WM ${w.year}` }, r: w.hosts.map(countryEnt), sl: w.sl })),
