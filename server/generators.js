@@ -1,0 +1,368 @@
+// Erzeugt Fragen aus den Datenpools. Jede Funktion bekommt ein Set `used`, in dem bereits
+// gestellte Fragen eines Raums stehen, damit sich nichts wiederholt.
+import { DATA } from './data.js';
+import { MAPS, haversineKm, inBounds } from '../public/shared/maps.js';
+import { formatValue } from '../public/shared/format.js';
+
+export const rnd = (n) => Math.floor(Math.random() * n);
+export const pick = (arr) => arr[rnd(arr.length)];
+export function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rnd(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function weighted(entries) {
+  const total = entries.reduce((s, e) => s + e.w, 0);
+  let r = Math.random() * total;
+  for (const e of entries) if ((r -= e.w) < 0) return e.v;
+  return entries.at(-1)?.v;
+}
+
+const fmt = (cat, v) => formatValue(v, cat);
+const capitalize = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Ersetzt {a}, {b}, {l}, {r}, {l.dat}, {r.dat} in Satzvorlagen */
+function fill(template, vars) {
+  return capitalize(
+    template.replace(/\{(\w)(?:\.(\w+))?\}/g, (_, key, form) => {
+      const v = vars[key];
+      if (!v) return '';
+      return (form && v[form]) || v.nom || v.label;
+    }),
+  );
+}
+
+/** Zwei Werte gelten als „verschieden genug“, um sie eindeutig zu sortieren/vergleichen. */
+function distinct(cat, a, b, factor = 1) {
+  if (cat.minAbsGap) return Math.abs(a - b) >= cat.minAbsGap * factor;
+  if (cat.kind === 'year') return Math.abs(a - b) >= Math.max(1, cat.minGap ?? 1) * factor;
+  const gap = cat.minGap ?? 0.03;
+  return Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b), 1e-9) >= gap * factor;
+}
+
+// ---------------------------------------------------------------- Städte-Entfernungen
+function distanceCities(cat) {
+  return cat.cities ?? [];
+}
+function cityPair(cat) {
+  const cities = distanceCities(cat);
+  for (let t = 0; t < 50; t++) {
+    const a = pick(cities);
+    const b = pick(cities);
+    if (a.id === b.id) continue;
+    const d = Math.round(haversineKm(a.lat, a.lon, b.lat, b.lon));
+    if (d < (cat.minKm ?? 150)) continue;
+    const [x, y] = [a, b].sort((p, q) => p.id.localeCompare(q.id));
+    return { id: `${x.id}-${y.id}`, label: `${a.label} – ${b.label}`, a, b, value: d };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- Schätzen
+export function schaetzenQuestion(used) {
+  const cats = DATA.facts.categories.filter((c) => c.schaetzen && (c.items?.length >= 10 || c.cities?.length >= 10));
+  if (!cats.length) return null;
+  for (let t = 0; t < 200; t++) {
+    const cat = weighted(cats.map((c) => ({ v: c, w: c.weight ?? 1 })));
+    let item;
+    if (cat.kind === 'distance') {
+      item = cityPair(cat);
+      if (!item) continue;
+      item.text = cat.schaetzen.replace('{a}', item.a.label).replace('{b}', item.b.label);
+    } else {
+      item = pick(cat.items);
+    }
+    const key = `s:${cat.id}:${item.id}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    return {
+      id: key,
+      category: cat.title,
+      subject: item.label,
+      hint: item.hint ?? null,
+      text: item.text ?? cat.schaetzen,
+      unit: cat.unit,
+      kind: cat.kind === 'distance' ? 'number' : cat.kind,
+      decimals: cat.decimals ?? 0,
+      value: item.value,
+      stand: item.stand ?? null,
+      answerText: fmt({ ...cat, kind: cat.kind === 'distance' ? 'number' : cat.kind }, item.value),
+    };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- Sortieren
+export function sortierenQuestion(used) {
+  const cats = DATA.facts.categories.filter((c) => c.sortieren && (c.items?.length >= 14 || c.cities?.length >= 10));
+  if (!cats.length) return null;
+  for (let t = 0; t < 100; t++) {
+    const cat = weighted(cats.map((c) => ({ v: c, w: c.weight ?? 1 })));
+    const n = 8 + rnd(5);
+    let candidates;
+    if (cat.kind === 'distance') {
+      candidates = [];
+      const seen = new Set();
+      for (let k = 0; k < 300 && candidates.length < 80; k++) {
+        const p = cityPair(cat);
+        if (p && !seen.has(p.id)) {
+          seen.add(p.id);
+          candidates.push(p);
+        }
+      }
+    } else {
+      candidates = shuffle(cat.items);
+    }
+    const chosen = [];
+    const labels = new Set();
+    for (const it of candidates) {
+      if (labels.has(it.label)) continue;
+      if (chosen.every((c) => distinct(cat, c.value, it.value))) {
+        chosen.push(it);
+        labels.add(it.label);
+        if (chosen.length === n) break;
+      }
+    }
+    if (chosen.length < n) continue;
+    const key = `o:${cat.id}:${chosen.map((c) => c.id).sort().join(',')}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    const direction = Math.random() < 0.5 ? 'asc' : 'desc';
+    const s = cat.sortieren;
+    const kind = cat.kind === 'distance' ? 'number' : cat.kind;
+    return {
+      id: key,
+      category: cat.title,
+      prompt: `Ordnet ${s.subject} ${s.criterion} – ${direction === 'asc' ? s.asc : s.desc}.`,
+      direction,
+      ends: direction === 'asc' ? s.endsAsc : s.endsDesc,
+      unit: cat.unit,
+      kind,
+      decimals: cat.decimals ?? 0,
+      items: chosen.map((c) => ({
+        id: c.id,
+        label: c.label,
+        hint: c.hint ?? null,
+        value: c.value,
+        valueText: fmt({ ...cat, kind }, c.value),
+      })),
+    };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- Wo liegt das?
+const mapPlaceCache = new Map();
+export function placesForMap(mapId) {
+  if (mapPlaceCache.has(mapId)) return mapPlaceCache.get(mapId);
+  const map = MAPS[mapId];
+  const { places, countries } = DATA.places;
+  const list = places.filter((p) => {
+    if (!inBounds(map, p.lat, p.lon)) return false;
+    if (map.countries && !map.countries.includes(p.country)) return false;
+    if (map.continents) {
+      const conts = countries[p.country]?.continents ?? [];
+      if (!conts.some((c) => map.continents.includes(c))) return false;
+    }
+    const minSl = map.minSl?.[p.kind] ?? 0;
+    if ((p.sl ?? 0) < minSl) return false;
+    if (p.kind === 'stadt' && map.minPop && (p.pop ?? 0) < map.minPop) return false;
+    return true;
+  });
+  mapPlaceCache.set(mapId, list);
+  return list;
+}
+
+export function availableMaps() {
+  return Object.keys(MAPS).filter((id) => placesForMap(id).length >= 15);
+}
+
+export function placeQuestion(mapChoice, used) {
+  const maps = availableMaps();
+  if (!maps.length) return null;
+  for (let t = 0; t < 200; t++) {
+    const mapId =
+      mapChoice && mapChoice !== 'mix' && maps.includes(mapChoice)
+        ? mapChoice
+        : weighted(maps.map((id) => ({ v: id, w: MAPS[id].weight ?? 1 })));
+    const place = pick(placesForMap(mapId));
+    const key = `w:${place.id}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    return { id: key, mapId, label: place.label, kind: place.kind, lat: place.lat, lon: place.lon, hint: place.hint ?? null };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- Zuordnen
+export function zuordnenQuestion(used) {
+  const rels = DATA.pairs.relations.filter((r) => r.zuordnen !== false && r.pairs.length >= 14);
+  if (!rels.length) return null;
+  for (let t = 0; t < 100; t++) {
+    const rel = weighted(rels.map((r) => ({ v: r, w: r.weight ?? 1 })));
+    const chosen = [];
+    const leftLabels = new Set();
+    const rightLabels = new Set();
+    for (const p of shuffle(rel.pairs)) {
+      const r = pick(p.r);
+      if (leftLabels.has(p.l.label) || rightLabels.has(r.label)) continue;
+      const rIds = new Set(p.r.map((x) => x.id));
+      // Eindeutigkeit: kein bereits gewählter Begriff darf auch zu r passen und umgekehrt
+      const conflict = chosen.some((c) => c.rIds.has(r.id) || rIds.has(c.right.id) || c.right.label === r.label);
+      if (conflict) continue;
+      chosen.push({ left: p.l, right: r, rIds });
+      leftLabels.add(p.l.label);
+      rightLabels.add(r.label);
+      if (chosen.length === 10) break;
+    }
+    if (chosen.length < 10) continue;
+    // elfter Begriff rechts, der zu keinem linken passt
+    let distractor = null;
+    for (const p of shuffle(rel.pairs)) {
+      const r = pick(p.r);
+      if (rightLabels.has(r.label) || chosen.some((c) => c.rIds.has(r.id) || c.left.id === p.l.id)) continue;
+      distractor = r;
+      break;
+    }
+    if (!distractor) continue;
+    const key = `z:${rel.id}:${chosen.map((c) => c.left.id).sort().join(',')}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    return {
+      id: key,
+      category: rel.title,
+      prompt: rel.prompt,
+      leftTitle: rel.leftTitle,
+      rightTitle: rel.rightTitle,
+      left: shuffle(chosen.map((c) => ({ id: c.left.id, label: c.left.label, hint: c.left.hint ?? null }))),
+      right: shuffle([...chosen.map((c) => ({ id: c.right.id, label: c.right.label })), { id: distractor.id, label: distractor.label }]),
+      solution: Object.fromEntries(chosen.map((c) => [c.left.id, c.right.id])),
+      distractor: distractor.id,
+    };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- Stimmt's?
+function compareStatement(used) {
+  const cats = DATA.facts.categories.filter((c) => c.vergleich && c.items?.length >= 10);
+  if (!cats.length) return null;
+  for (let t = 0; t < 100; t++) {
+    const cat = weighted(cats.map((c) => ({ v: c, w: c.weight ?? 1 })));
+    const a = pick(cat.items);
+    const b = pick(cat.items);
+    if (a.id === b.id || a.label === b.label) continue;
+    if (!distinct(cat, a.value, b.value, 2)) continue;
+    // Nicht zu offensichtlich: Abstand höchstens Faktor 3 bzw. 80 Jahre
+    if (cat.kind === 'year' ? Math.abs(a.value - b.value) > 80 : Math.max(a.value, b.value) / Math.max(Math.min(a.value, b.value), 1e-9) > 3) continue;
+    const key = `t:c:${cat.id}:${[a.id, b.id].sort().join(',')}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    const tmpl = Math.random() < 0.5 ? cat.vergleich.more : cat.vergleich.less;
+    const isMore = tmpl === cat.vergleich.more;
+    const truth = isMore ? a.value > b.value : a.value < b.value;
+    return {
+      id: key,
+      category: cat.title,
+      text: fill(tmpl, { a, b }),
+      truth,
+      explanation: `${a.label}: ${fmt(cat, a.value)} · ${b.label}: ${fmt(cat, b.value)}`,
+    };
+  }
+  return null;
+}
+
+const DIRS = [
+  { word: 'nördlicher', axis: 'lat', sign: 1 },
+  { word: 'südlicher', axis: 'lat', sign: -1 },
+  { word: 'östlicher', axis: 'lon', sign: 1 },
+  { word: 'westlicher', axis: 'lon', sign: -1 },
+];
+function geoStatement(used) {
+  const cities = DATA.places.places.filter((p) => p.kind === 'stadt' && (p.sl ?? 0) >= 80);
+  if (cities.length < 20) return null;
+  for (let t = 0; t < 200; t++) {
+    const a = pick(cities);
+    const b = pick(cities);
+    if (a.id === b.id || a.country === b.country) continue;
+    const dir = pick(DIRS);
+    const diff = (a[dir.axis] - b[dir.axis]) * dir.sign;
+    const absDiff = Math.abs(diff);
+    // überraschend, aber eindeutig: 1–8 Grad Unterschied
+    if (absDiff < 1 || absDiff > 8) continue;
+    if (dir.axis === 'lon' && Math.abs(a.lon - b.lon) > 90) continue;
+    const key = `t:g:${[a.id, b.id].sort().join(',')}:${dir.axis}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    const deg = (v, pos, neg) => `${Math.abs(v).toFixed(1).replace('.', ',')}° ${v >= 0 ? pos : neg}`;
+    const coord = (p) => (dir.axis === 'lat' ? deg(p.lat, 'N', 'S') : deg(p.lon, 'O', 'W'));
+    return {
+      id: key,
+      category: 'Lage',
+      text: `${a.label} liegt ${dir.word} als ${b.label}.`,
+      truth: diff > 0,
+      explanation: `${a.label}: ${coord(a)} · ${b.label}: ${coord(b)}`,
+    };
+  }
+  return null;
+}
+
+function relationStatement(used) {
+  const rels = DATA.pairs.relations.filter((r) => r.stimmt && r.pairs.length >= 10);
+  if (!rels.length) return null;
+  for (let t = 0; t < 100; t++) {
+    const rel = weighted(rels.map((r) => ({ v: r, w: r.weight ?? 1 })));
+    const p = pick(rel.pairs);
+    const key = `t:r:${rel.id}:${p.l.id}`;
+    if (used.has(key)) continue;
+    let truth = Math.random() < 0.5;
+    let r;
+    if (truth) {
+      r = pick(p.r);
+    } else {
+      const validIds = new Set(p.r.map((x) => x.id));
+      const decoys = (p.decoys ?? []).filter((d) => !validIds.has(d.id));
+      if (decoys.length && Math.random() < 0.8) {
+        r = pick(decoys);
+      } else {
+        const other = pick(rel.pairs);
+        r = pick(other.r);
+        if (validIds.has(r.id) || p.r.some((x) => x.label === r.label)) continue;
+      }
+    }
+    used.add(key);
+    return {
+      id: key,
+      category: rel.title,
+      text: fill(rel.stimmt, { l: p.l, r }),
+      truth,
+      explanation: truth ? null : `Richtig: ${p.r.map((x) => x.label).join(' / ')}`,
+    };
+  }
+  return null;
+}
+
+export function stimmtsQuestion(used) {
+  const gens = [
+    { v: compareStatement, w: 5 },
+    { v: geoStatement, w: 2 },
+    { v: relationStatement, w: 3 },
+  ];
+  for (let t = 0; t < 10; t++) {
+    const q = weighted(gens)(used);
+    if (q) return q;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- Wer weiß mehr?
+export function listQuestion(used) {
+  const lists = DATA.lists.lists.filter((l) => l.items.length >= 8);
+  if (!lists.length) return null;
+  const fresh = lists.filter((l) => !used.has(`l:${l.id}`));
+  const list = pick(fresh.length ? fresh : lists);
+  used.add(`l:${list.id}`);
+  return list;
+}
