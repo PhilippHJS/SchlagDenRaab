@@ -49,6 +49,7 @@ test('Zuordnen: 10 eindeutige Paare + 1 Begriff ohne Partner', opts, () => {
     assert.equal(new Set(q.right.map((r) => r.label)).size, 11, 'rechte Namen eindeutig');
     // Kein linker Begriff darf laut Daten zu einem anderen rechten Begriff der Runde passen
     const rel = DATA.pairs.relations.find((r) => r.title === q.category && r.prompt === q.prompt);
+    if (!rel) continue; // erzeugte Rechenaufgaben
     for (const l of q.left) {
       const pair = rel.pairs.find((p) => p.l.id === l.id);
       const valid = new Set(pair.r.map((x) => x.id));
@@ -167,4 +168,54 @@ test('Wo liegt das: näher dran gewinnt', opts, () => {
   m.action(0, { type: 'answer', value: { lat: q.lat + 0.1, lon: q.lon } });
   m.action(1, { type: 'answer', value: { lat: q.lat + 2, lon: q.lon } });
   assert.equal(m.scores[0], 1);
+});
+
+// ---------------------------------------------------------------- Themen
+import { themesFor } from '../js/core/generators.js';
+import { THEME_IDS } from '../js/shared/themes.js';
+
+test('Jedes Thema liefert Fragen für jedes Spiel, das es anbietet', opts, () => {
+  const gens = { schaetzen: schaetzenQuestion, sortieren: sortierenQuestion, zuordnen: zuordnenQuestion, stimmts: stimmtsQuestion, werweissmehr: listQuestion };
+  for (const [game, gen] of Object.entries(gens)) {
+    const themes = themesFor(game);
+    assert.ok(themes.length >= 5, `${game}: nur ${themes.join(',')}`);
+    for (const theme of themes) {
+      for (let i = 0; i < 5; i++) {
+        const q = gen(new Set(), { themes: [theme] });
+        assert.ok(q, `${game}/${theme}`);
+      }
+    }
+  }
+});
+
+test('Themen werden gleichmäßig gemischt (Geografie dominiert nicht)', opts, () => {
+  const used = new Set();
+  const count = {};
+  const { DATA: D } = { DATA };
+  for (let i = 0; i < 400; i++) {
+    const q = schaetzenQuestion(used, { themes: THEME_IDS });
+    const cat = D.facts.categories.find((c) => c.title === q.category) ?? { theme: 'logik' };
+    count[cat.theme] = (count[cat.theme] ?? 0) + 1;
+  }
+  const geo = count.geo ?? 0;
+  assert.ok(geo < 120, `Geografie ${geo}/400: ${JSON.stringify(count)}`);
+});
+
+test("Stimmt's: keine Platzhalter in 1000 Aussagen aller Themen", opts, () => {
+  const used = new Set();
+  for (let i = 0; i < 1000; i++) {
+    const q = stimmtsQuestion(used);
+    if (!q) continue;
+    assert.ok(!/[{}]|undefined|null/.test(q.text), q.text);
+  }
+});
+
+test('Logik: Rechenfragen sind korrekt', opts, () => {
+  for (let i = 0; i < 50; i++) {
+    const q = sortierenQuestion(new Set(), { themes: ['logik'] });
+    assert.equal(new Set(q.items.map((x) => x.value)).size, q.items.length);
+    const z = zuordnenQuestion(new Set(), { themes: ['logik'] });
+    assert.equal(z.right.length, 11);
+    assert.ok(!Object.values(z.solution).includes(z.distractor));
+  }
 });

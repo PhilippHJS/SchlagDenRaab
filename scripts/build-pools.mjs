@@ -149,6 +149,18 @@ const countryHint = (vals, max = 2) => {
   return ls.length ? [...new Set(ls)].slice(0, max).join(' / ') : null;
 };
 
+// ------------------------------------------------------------------ Themen
+const THEME_OF = {
+  wissen: ['bauwerk-hoehe', 'unternehmen-gruendung', 'unternehmen-land', 'land-waehrung', 'bauwerk-land', 'eu', 'nato', 'euro', 'kanzler', 'bundespraesidenten', 'us-praesidenten', 'ereignis-jahr', 'erfindung-jahr', 'erfindung-erfinder'],
+  natur: ['element-ordnungszahl', 'element-symbol', 'elemente', 'element-entdeckung', 'himmelskoerper-durchmesser', 'tier-gewicht', 'tier-taxon', 'raumfahrt-jahr'],
+  sport: ['stadion-plaetze', 'verein-gruendung', 'fussballer-geburt', 'sportler-geburt', 'olympia-jahr', 'wm-jahr', 'verein-stadion', 'verein-land', 'fussballer-land', 'sportler-sportart', 'wm-gastgeber', 'olympia-ort', 'fussball-weltmeister', 'olympia-staedte'],
+  pop: ['film-jahr', 'film-regie', 'album-jahr', 'album-interpret', 'song-jahr', 'song-interpret', 'band-gruendung', 'band-land', 'serie-start', 'videospiel-jahr', 'konsole-jahr', 'schauspieler-geburt', 'musiker-geburt', 'pokedex', 'videospiel-entwickler', 'konsole-hersteller', 'serie-sender', 'pokemon-gen1', 'nintendo-konsolen'],
+  kultur: ['buch-jahr', 'buch-autor', 'oper-urauffuehrung', 'oper-komponist', 'gemaelde-jahr', 'gemaelde-maler', 'person-geburt'],
+  essen: ['gericht-herkunft', 'kaese-herkunft', 'getraenk-herkunft'],
+  logik: ['wort-en', 'wort-fr', 'wort-es', 'wort-it', 'land-amtssprache', 'eu-sprachen'],
+};
+const themeOf = (id) => Object.entries(THEME_OF).find(([, ids]) => ids.includes(id))?.[0] ?? 'geo';
+
 // ------------------------------------------------------------------ Fakten-Kategorien
 const categories = [];
 function addCategory(cfg, items) {
@@ -164,6 +176,7 @@ function addCategory(cfg, items) {
     return;
   }
   categories.push({
+    theme: themeOf(cfg.id),
     ...cfg,
     items: list.map(({ id, label, hint, value, sl, stand, nom, pl }) => ({ id, label, hint: hint ?? null, value, sl, stand: stand ?? null, ...(nom && nom !== label ? { nom } : {}), ...(pl ? { pl } : {}) })),
   });
@@ -349,12 +362,14 @@ addCategory(
   }).filter((r) => r && r.value >= 15000),
 );
 
-const yearCat = (id, title, dsName, prop, mode, cfg, hintFn, limit = 250, minYear = -3000) =>
+const yearCat = (id, title, dsName, prop, mode, cfg, hintFn, limit = 250, minYear = -3000, { maxYear = now, filter = () => true } = {}) =>
   addCategory(
     { id, title, unit: '', kind: 'year', limit, minGap: 1, ...cfg },
-    entries(dsName).map((r) => {
+    entries(dsName).filter(filter).map((r) => {
       const y = Array.isArray(prop) ? prop.map((p) => year(r.props[p], mode)).find((v) => v != null) : year(r.props[prop], mode);
-      return y != null && y >= minYear && y <= now && { id: r.id, label: r.label, sl: r.sl, value: y, hint: hintFn?.(r) ?? null };
+      // Steht die Jahreszahl schon im Namen („… 2022“), wäre die Frage geschenkt
+      if (y != null && new RegExp(`\\b${Math.abs(y)}\\b`).test(r.label)) return null;
+      return y != null && y >= minYear && y <= maxYear && { id: r.id, label: r.label, sl: r.sl, value: y, hint: hintFn?.(r) ?? null };
     }),
   );
 
@@ -430,6 +445,140 @@ addCategory(
   elements.map((e) => ({ id: e.id, label: e.label, sl: e.sl, value: e.number })),
 );
 
+
+// ---------- Sport
+yearCat('verein-gruendung', 'Fußballvereine', 'fussballvereine', 'gruendung', 'unique', {
+  schaetzen: 'In welchem Jahr wurde dieser Verein gegründet?',
+  sortieren: { subject: 'diese Vereine', criterion: 'nach ihrem Gründungsjahr', asc: 'vom ältesten zum jüngsten', desc: 'vom jüngsten zum ältesten' },
+  vergleich: { more: '{a} wurde später gegründet als {b}.', less: '{a} wurde früher gegründet als {b}.' },
+}, (r) => countryHint(r.props.land, 1), 200, 1850);
+
+// Berufe, die bei Sport-/Pop-Personen auf eine Fehlzuordnung hindeuten (z. B. Politiker mit Hobby)
+const hasJob = (r, ids) => (r.props.beruf ?? []).some((b) => ids.includes(b.id));
+const POLITICIAN = ['Q82955'];
+const NOT_ATHLETE = ['Q82955', 'Q36180', 'Q4964182', 'Q1622272', 'Q49757', 'Q33999', 'Q10800557', 'Q177220', 'Q639669', 'Q2526255'];
+const PERSON_YEARS = { asc: 'vom ältesten zum jüngsten', desc: 'vom jüngsten zum ältesten' };
+const personMore = { more: '{a} ist jünger als {b}.', less: '{a} ist älter als {b}.' };
+yearCat('fussballer-geburt', 'Fußballer', 'fussballspieler', 'geburt', 'unique', {
+  schaetzen: 'In welchem Jahr wurde dieser Fußballer geboren?',
+  sortieren: { subject: 'diese Fußballer', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
+  vergleich: personMore,
+}, (r) => firstLabel(r.props.land), 200, 1900, { filter: (r) => !hasJob(r, NOT_ATHLETE) && named(r.props.land).length });
+yearCat('sportler-geburt', 'Sportler', 'sportler', 'geburt', 'unique', {
+  schaetzen: 'In welchem Jahr wurde diese Person geboren?',
+  sortieren: { subject: 'diese Sportler', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
+  vergleich: personMore,
+}, (r) => firstLabel(r.props.sport), 200, 1900, { filter: (r) => !hasJob(r, NOT_ATHLETE) });
+
+const olympiaEditions = entries('olympia').map((o) => {
+  const y = year(o.props.start, 'min') ?? year(o.props.datum, 'min');
+  const orte = named(o.props.ort);
+  return { ...o, year: y, ort: orte.length === 1 ? orte[0] : null };
+}).filter((o) => o.year && o.year <= now && o.ort);
+const ortCount = {};
+for (const o of olympiaEditions) ortCount[o.ort.label] = (ortCount[o.ort.label] ?? 0) + 1;
+addCategory(
+  {
+    id: 'olympia-jahr', title: 'Olympische Spiele', unit: '', kind: 'year', minGap: 1,
+    schaetzen: 'In welchem Jahr fanden diese Olympischen Sommerspiele statt?',
+    sortieren: { subject: 'diese Olympischen Sommerspiele', criterion: 'chronologisch', asc: 'von den frühesten zu den spätesten', desc: 'von den spätesten zu den frühesten' },
+    vergleich: { more: 'Die {a} waren später als die {b}.', less: 'Die {a} waren früher als die {b}.' },
+  },
+  olympiaEditions.filter((o) => ortCount[o.ort.label] === 1).map((o) => ({ id: o.id, label: `Sommerspiele in ${o.ort.label}`, sl: o.sl, value: o.year })),
+);
+
+const wmEditions = entries('wm_turniere').map((w) => {
+  const y = year(w.props.start, 'min') ?? year(w.props.datum, 'min');
+  const hosts = (w.props.gastgeber ?? []).map((g) => g.id).filter((id) => stateById[id]);
+  return { ...w, year: y, hosts };
+}).filter((w) => w.year && w.year <= now);
+summary.push(`Fußball-WMs: ${wmEditions.length}`);
+
+// ---------- Popkultur & Gaming
+yearCat('serie-start', 'Fernsehserien', 'serien', 'start', 'min', {
+  schaetzen: 'In welchem Jahr startete diese Serie?',
+  sortieren: { subject: 'diese Serien', criterion: 'nach ihrem Start', asc: 'von der ältesten zur neuesten', desc: 'von der neuesten zur ältesten' },
+  vergleich: { more: '„{a}“ startete später als „{b}“.', less: '„{a}“ startete früher als „{b}“.' },
+}, (r) => firstLabel(r.props.sender), 200, 1950);
+yearCat('videospiel-jahr', 'Videospiele', 'videospiele', 'datum', 'min', {
+  schaetzen: 'In welchem Jahr erschien dieses Videospiel?',
+  sortieren: { subject: 'diese Videospiele', criterion: 'nach ihrem Erscheinungsjahr', asc: 'vom ältesten zum neuesten', desc: 'vom neuesten zum ältesten' },
+  vergleich: { more: '„{a}“ erschien später als „{b}“.', less: '„{a}“ erschien früher als „{b}“.' },
+}, (r) => firstLabel(r.props.entwickler), 250, 1970);
+yearCat('konsole-jahr', 'Spielkonsolen', 'konsolen', 'datum', 'min', {
+  schaetzen: 'In welchem Jahr kam diese Konsole auf den Markt?',
+  sortieren: { subject: 'diese Konsolen', criterion: 'nach ihrem Erscheinungsjahr', asc: 'von der ältesten zur neuesten', desc: 'von der neuesten zur ältesten' },
+  vergleich: { more: 'Die {a} erschien später als die {b}.', less: 'Die {a} erschien früher als die {b}.' },
+}, (r) => firstLabel(r.props.hersteller), 120, 1970);
+yearCat('schauspieler-geburt', 'Schauspieler', 'schauspieler', 'geburt', 'unique', {
+  schaetzen: 'In welchem Jahr wurde diese Person geboren?',
+  sortieren: { subject: 'diese Schauspieler', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
+  vergleich: personMore,
+}, null, 250, 1880, { filter: (r) => !hasJob(r, POLITICIAN) });
+yearCat('musiker-geburt', 'Musiker', 'musiker', 'geburt', 'unique', {
+  schaetzen: 'In welchem Jahr wurde diese Person geboren?',
+  sortieren: { subject: 'diese Musiker', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
+  vergleich: personMore,
+}, null, 250, 1880, { filter: (r) => !hasJob(r, POLITICIAN) });
+const pokemon = entries('pokemon')
+  .map((p) => ({ ...p, nr: [...new Set((p.props.nummer ?? []).map((n) => parseInt(n, 10)).filter(Number.isFinite))] }))
+  .filter((p) => p.nr.length === 1);
+addCategory(
+  {
+    id: 'pokedex', title: 'Pokémon', unit: '', kind: 'number', minAbsGap: 1, limit: 250, weight: 0.6,
+    schaetzen: 'Welche Nummer hat dieses Pokémon im nationalen Pokédex?',
+    sortieren: { subject: 'diese Pokémon', criterion: 'nach ihrer Pokédex-Nummer', asc: 'von der kleinsten zur größten', desc: 'von der größten zur kleinsten' },
+    vergleich: { more: '{a} hat eine höhere Pokédex-Nummer als {b}.', less: '{a} hat eine niedrigere Pokédex-Nummer als {b}.' },
+  },
+  pokemon.map((p) => ({ id: p.id, label: p.label, sl: p.sl, value: p.nr[0] })),
+);
+
+// ---------- Geschichte, Wissenschaft & Natur
+yearCat('ereignis-jahr', 'Geschichte', 'ereignisse', ['start', 'datum'], 'min', {
+  schaetzen: 'In welchem Jahr begann das?',
+  sortieren: { subject: 'diese Ereignisse', criterion: 'chronologisch', asc: 'vom frühesten zum spätesten', desc: 'vom spätesten zum frühesten' },
+  vergleich: { more: '{a} begann später als {b}.', less: '{a} begann früher als {b}.' },
+}, null, 250, -1000, { maxYear: 1999 });
+yearCat('erfindung-jahr', 'Erfindungen & Entdeckungen', 'erfindungen', 'jahr', 'min', {
+  schaetzen: 'In welchem Jahr wurde das erfunden bzw. entdeckt?',
+  sortieren: { subject: 'diese Erfindungen und Entdeckungen', criterion: 'chronologisch', asc: 'von der frühesten zur spätesten', desc: 'von der spätesten zur frühesten' },
+  vergleich: { more: '{a} wurde später erfunden bzw. entdeckt als {b}.', less: '{a} wurde früher erfunden bzw. entdeckt als {b}.' },
+}, (r) => firstLabel(r.props.erfinder), 250, 1000, { filter: (r) => !r.props.coord?.length && !stateById[r.id] });
+yearCat('element-entdeckung', 'Chemische Elemente', 'elemente', 'entdeckung', 'min', {
+  schaetzen: 'In welchem Jahr wurde dieses Element entdeckt?',
+  sortieren: { subject: 'diese Elemente', criterion: 'nach ihrer Entdeckung', asc: 'vom frühesten zum spätesten', desc: 'vom spätesten zum frühesten' },
+  vergleich: { more: '{a} wurde später entdeckt als {b}.', less: '{a} wurde früher entdeckt als {b}.' },
+}, null, 120, 1600);
+yearCat('raumfahrt-jahr', 'Raumfahrt', 'raumfahrt', 'start', 'min', {
+  schaetzen: 'In welchem Jahr startete diese Mission?',
+  sortieren: { subject: 'diese Raumfahrtmissionen', criterion: 'chronologisch', asc: 'von der frühesten zur spätesten', desc: 'von der spätesten zur frühesten' },
+  vergleich: { more: '{a} startete später als {b}.', less: '{a} startete früher als {b}.' },
+}, null, 150, 1950);
+addCategory(
+  {
+    id: 'himmelskoerper-durchmesser', title: 'Himmelskörper', unit: 'km', kind: 'number', minGap: 0.05, limit: 80,
+    schaetzen: 'Welchen Durchmesser hat dieser Himmelskörper?',
+    sortieren: { subject: 'diese Himmelskörper', criterion: 'nach ihrem Durchmesser', asc: 'vom kleinsten zum größten', desc: 'vom größten zum kleinsten' },
+    vergleich: { more: '{a} ist größer als {b}.', less: '{a} ist kleiner als {b}.' },
+  },
+  entries('himmelskoerper').map((b) => {
+    const r = quantity(b.props.radius, 0.05);
+    return r && { id: b.id, label: b.label, sl: b.sl, value: Math.round((2 * r) / 1000) };
+  }).filter((b) => b && b.value >= 50),
+);
+addCategory(
+  {
+    id: 'tier-gewicht', title: 'Tiere', unit: 'kg', kind: 'number', decimals: 2, minGap: 0.15, limit: 150,
+    schaetzen: 'Wie schwer wird dieses Tier ungefähr (ausgewachsen)?',
+    sortieren: { subject: 'diese Tiere', criterion: 'nach ihrem Gewicht', asc: 'vom leichtesten zum schwersten', desc: 'vom schwersten zum leichtesten' },
+    vergleich: { more: '{a} wird schwerer als {b}.', less: '{a} wird leichter als {b}.' },
+  },
+  entries('tiere').map((t) => {
+    const m = quantity(t.props.masse, 0.6);
+    return m && { id: t.id, label: t.label, sl: t.sl, value: m >= 10 ? Math.round(m) : Math.round(m * 100) / 100 };
+  }).filter((t) => t && t.value > 0),
+);
+
 // Entfernungen zwischen Städten (werden im Spiel berechnet)
 const worldCities = topBySl(cities.filter((c) => c.pop?.v >= 500000), 120).map(({ id, label, lat, lon, sl }) => ({ id, label, lat, lon, sl }));
 const deCities = topBySl(citiesDe.filter((c) => c.pop.v >= 100000), 60).map(({ id, label, lat, lon, sl }) => ({ id, label, lat, lon, sl }));
@@ -443,7 +592,7 @@ for (const [id, title, list, minKm] of [
     continue;
   }
   categories.push({
-    id, title, unit: 'km', kind: 'distance', minGap: 0.04, minKm, weight: 1.5, cities: list,
+    theme: 'geo', id, title, unit: 'km', kind: 'distance', minGap: 0.04, minKm, weight: 1.5, cities: list,
     schaetzen: 'Wie weit ist es Luftlinie von {a} nach {b}?',
     sortieren: { subject: 'diese Städtepaare', criterion: 'nach ihrer Entfernung (Luftlinie)', asc: 'von der kürzesten zur längsten', desc: 'von der längsten zur kürzesten' },
   });
@@ -481,7 +630,7 @@ function addRelation(cfg, pairs) {
   for (const p of pairs.sort((a, b) => b.sl - a.sl)) {
     if (!p || !p.l?.label || !p.r?.length || seenL.has(p.l.label)) continue;
     const r = p.r.filter((x) => x.label && !/^Q\d+$/.test(x.label) && x.label !== p.l.label);
-    if (!r.length) continue;
+    if (!r.length || (cfg.single && r.length !== 1)) continue;
     seenL.add(p.l.label);
     clean.push({ ...p, r });
     if (cfg.limit && clean.length >= cfg.limit) break;
@@ -491,11 +640,11 @@ function addRelation(cfg, pairs) {
     warn(`Zuordnung ${cfg.id} zu klein – ausgelassen`);
     return;
   }
-  relations.push({ ...cfg, pairs: clean.map(({ l, r, sl, decoys }) => ({ l, r, sl, ...(decoys?.length ? { decoys } : {}) })) });
+  relations.push({ theme: themeOf(cfg.id), ...cfg, pairs: clean.map(({ l, r, sl, decoys }) => ({ l, r, sl, ...(decoys?.length ? { decoys } : {}) })) });
 }
 const ent = (v) => ({ id: v.id, label: v.label });
 const str = (s) => ({ id: 's:' + s, label: s });
-const countryEnt = (id) => (stateById[id] ? { id, label: stateById[id].label, dat: stateById[id].forms.dat } : null);
+const countryEnt = (id) => (stateById[id] ? { id, label: stateById[id].label, dat: stateById[id].forms.dat, cont: stateById[id].continents[0] ?? null } : null);
 const cityByCountry = {};
 for (const c of cities) (cityByCountry[c.country] ??= []).push(c);
 
@@ -561,6 +710,64 @@ countryRel({ id: 'bauwerk-land', title: 'Bauwerke', leftTitle: 'Bauwerk', rightT
 countryRel({ id: 'unternehmen-land', title: 'Unternehmen', leftTitle: 'Unternehmen', rightTitle: 'Land', prompt: 'Ordnet jedes Unternehmen seinem Heimatland zu.', stimmt: '{l} ist ein Unternehmen aus {r.dat}.' }, 'unternehmen', 'land', 200);
 countryRel({ id: 'band-land', title: 'Bands', leftTitle: 'Band', rightTitle: 'Herkunft', prompt: 'Ordnet jede Band ihrem Herkunftsland zu.', stimmt: '{l} kommt aus {r.dat}.' }, 'bands', 'herkunft', 200);
 
+
+// ---------- Neue Themen: Zuordnungen
+const countryRelFrom = (cfg, list, getIds) =>
+  addRelation(cfg, list.map((r) => {
+    const ids = [...new Set(getIds(r))].filter((id) => stateById[id]);
+    return { l: { id: r.id, label: r.label }, r: ids.map(countryEnt), sl: r.sl };
+  }));
+entityRel({ id: 'verein-stadion', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Stadion', prompt: 'Ordnet jedem Verein sein Heimstadion zu.', stimmt: 'Das Heimstadion von {l} ist {r}.' }, 'fussballvereine', 'stadion', 200);
+countryRel({ id: 'verein-land', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Land', prompt: 'Ordnet jeden Verein seinem Land zu.', stimmt: '{l} kommt aus {r.dat}.' }, 'fussballvereine', 'land', 200);
+countryRel({ id: 'fussballer-land', title: 'Fußballer', leftTitle: 'Fußballer', rightTitle: 'Nationalmannschaft', prompt: 'Ordnet jeden Fußballer seiner Nationalmannschaft zu.', stimmt: '{l} spielt bzw. spielte für {r.dat}.', single: true }, 'fussballspieler', 'land', 200, (r) => !hasJob(r, NOT_ATHLETE));
+entityRel({ id: 'sportler-sportart', title: 'Sportler', leftTitle: 'Sportler', rightTitle: 'Sportart', prompt: 'Ordnet jedem Sportler seine Sportart zu.', stimmt: 'Die Sportart von {l} ist {r}.', single: true }, 'sportler', 'sport', 250, (r) => !hasJob(r, NOT_ATHLETE));
+addRelation(
+  { id: 'wm-gastgeber', title: 'Fußball-WM', leftTitle: 'Turnier', rightTitle: 'Gastgeber', prompt: 'Ordnet jeder Fußball-WM ihr Gastgeberland zu.', stimmt: 'Die {l} fand in {r.dat} statt.' },
+  wmEditions.map((w) => ({ l: { id: w.id, label: `Fußball-WM ${w.year}` }, r: w.hosts.map(countryEnt), sl: w.sl })),
+);
+addRelation(
+  { id: 'olympia-ort', title: 'Olympische Spiele', leftTitle: 'Sommerspiele', rightTitle: 'Austragungsort', prompt: 'Ordnet den Olympischen Sommerspielen ihren Austragungsort zu.', stimmt: 'Die Olympischen Sommerspiele {l} fanden in {r} statt.' },
+  olympiaEditions.map((o) => ({ l: { id: o.id, label: String(o.year) }, r: [ent(o.ort)], sl: o.sl })),
+);
+entityRel({ id: 'videospiel-entwickler', title: 'Videospiele', leftTitle: 'Spiel', rightTitle: 'Entwickler', prompt: 'Ordnet jedem Spiel seinen Entwickler zu.', stimmt: '„{l}“ wurde von {r} entwickelt.', single: true }, 'videospiele', 'entwickler', 250);
+entityRel({ id: 'konsole-hersteller', title: 'Spielkonsolen', leftTitle: 'Konsole', rightTitle: 'Hersteller', prompt: 'Ordnet jeder Konsole ihren Hersteller zu.', stimmt: 'Die {l} stammt von {r}.' }, 'konsolen', 'hersteller', 120);
+entityRel({ id: 'serie-sender', title: 'Fernsehserien', leftTitle: 'Serie', rightTitle: 'Sender', prompt: 'Ordnet jeder Serie ihren Sender bzw. Streamingdienst zu.', stimmt: '„{l}“ lief bei {r}.', single: true }, 'serien', 'sender', 200);
+entityRel({ id: 'erfindung-erfinder', title: 'Erfindungen & Entdeckungen', leftTitle: 'Erfindung/Entdeckung', rightTitle: 'Erfinder/Entdecker', prompt: 'Ordnet jeder Erfindung oder Entdeckung ihren Urheber zu.', stimmt: '{l} wurde von {r} erfunden bzw. entdeckt.', single: true }, 'erfindungen', 'erfinder', 250, (r) => !r.props.coord?.length && !stateById[r.id]);
+addRelation(
+  { id: 'tier-taxon', title: 'Tiere & Pflanzen', leftTitle: 'Art', rightTitle: 'Wissenschaftlicher Name', prompt: 'Ordnet jeder Art ihren wissenschaftlichen Namen zu.', stimmt: 'Der wissenschaftliche Name von {l} ist „{r}“.', limit: 200 },
+  entries('tiere').map((t) => ({ l: { id: t.id, label: t.label }, r: (t.props.taxon ?? []).slice(0, 1).map(str), sl: t.sl })),
+);
+// Allgemeine Begriffe mit fragwürdiger Herkunftsangabe in Wikidata
+const FOOD_SKIP = new Set(['Keks', 'Pfannkuchen', 'Eintopf', 'Waffel', 'Pastete', 'Spaghetti alla carbonara', 'Ayran', 'Köfte', 'Salat', 'Suppe', 'Brot', 'Kuchen', 'Torte', 'Wurst', 'Sandwich', 'Omelett', 'Pudding', 'Eiscreme', 'Speiseeis', 'Bonbon', 'Gebäck', 'Kebab', 'Döner Kebab', 'Hamburger', 'Bier', 'Wein', 'Schnaps', 'Likör', 'Cocktail', 'Whisky', 'Apfelschaumwein', 'Palmwein', 'Boza']);
+const foodOk = (r) => !FOOD_SKIP.has(r.label);
+countryRel({ id: 'gericht-herkunft', title: 'Gerichte', leftTitle: 'Gericht', rightTitle: 'Herkunft', prompt: 'Ordnet jedem Gericht sein Herkunftsland zu.', stimmt: '{l} stammt ursprünglich aus {r.dat}.', single: true }, 'gerichte', 'herkunft', 250, foodOk);
+countryRel({ id: 'kaese-herkunft', title: 'Käse', leftTitle: 'Käse', rightTitle: 'Herkunft', prompt: 'Ordnet jedem Käse sein Herkunftsland zu.', stimmt: '{l} stammt ursprünglich aus {r.dat}.', single: true }, 'kaese', 'herkunft', 150, foodOk);
+countryRel({ id: 'getraenk-herkunft', title: 'Getränke', leftTitle: 'Getränk', rightTitle: 'Herkunft', prompt: 'Ordnet jedem Getränk sein Herkunftsland zu.', stimmt: '{l} stammt ursprünglich aus {r.dat}.', single: true }, 'getraenke', 'herkunft', 150, foodOk);
+
+// Übersetzungen: pro deutschem Wort das bekannteste Element
+const words = new Map();
+for (const w of entries('woerter')) {
+  if (!words.has(w.label) || words.get(w.label).sl < w.sl) words.set(w.label, w);
+}
+// Wörter, bei denen Wikidata ein unpassendes Element liefert (Fisch statt Ziege, Gericht statt Frosch …)
+const WORD_BLACKLIST = new Set(['Ziege', 'Frosch', 'Pinguin', 'Kirche', 'Maus', 'Igel', 'Taube', 'Giraffe', 'Gurke', 'Zitrone', 'Knoblauch', 'Wolf', 'Huhn', 'Pilz', 'Nuss', 'Orange', 'Stern', 'Eis', 'Stein']);
+for (const [lang, name, id] of [['en', 'Englisch', 'wort-en'], ['fr', 'Französisch', 'wort-fr'], ['es', 'Spanisch', 'wort-es'], ['it', 'Italienisch', 'wort-it']]) {
+  addRelation(
+    { id, title: `Vokabeln ${name}`, leftTitle: 'Deutsch', rightTitle: name, prompt: `Ordnet jedem deutschen Wort die ${name.toLowerCase().replace(/sch$/, 'sche')} Übersetzung zu.`, stimmt: `„{l}“ heißt auf ${name} „{r}“.` },
+    [...words.values()].filter((w) => !WORD_BLACKLIST.has(w.label)).map((w) => {
+      const t = (w.props.namen ?? []).find((n) => n.lang === lang)?.v;
+      const mul = (w.props.namen ?? []).find((n) => n.lang === 'mul')?.v;
+      // keine wissenschaftlichen Namen (stehen als „mul“), keine Mehrfachangaben
+      const ok = t && t !== mul && t.toLowerCase() !== w.label.toLowerCase() && !/[()×]| ou | o | or /.test(t) && t.split(' ').length <= 2;
+      return ok && { l: { id: w.id, label: w.label }, r: [{ id: `${lang}:${t.toLowerCase()}`, label: t.charAt(0) === t.charAt(0).toUpperCase() && lang !== 'de' ? t.charAt(0).toLowerCase() + t.slice(1) : t }], sl: w.sl };
+    }),
+  );
+}
+addRelation(
+  { id: 'land-amtssprache', title: 'Amtssprachen', leftTitle: 'Land', rightTitle: 'Amtssprache', prompt: 'Ordnet jedem Land seine Amtssprache zu.', stimmt: 'In {l.dat} ist {r} Amtssprache.', limit: 150, single: true },
+  states.map((s) => ({ l: { id: s.id, label: s.label, dat: s.forms.dat }, r: named(s.props.amtssprache).map(ent), sl: s.sl })),
+);
+
 // ------------------------------------------------------------------ Listen für „Wer weiß mehr?“
 const lists = [];
 function addList(cfg, items, expect) {
@@ -576,7 +783,7 @@ function addList(cfg, items, expect) {
   summary.push(`- Liste **${cfg.id}**: ${clean.length}${note}`);
   if (expect && Math.abs(clean.length - expect) > Math.max(1, expect * 0.05)) warn(`Liste ${cfg.id}: ${clean.length} statt ${expect} – ausgelassen`);
   else if (clean.length < 8) warn(`Liste ${cfg.id} zu klein – ausgelassen`);
-  else lists.push({ ...cfg, items: clean.sort((a, b) => a.label.localeCompare(b.label, 'de')) });
+  else lists.push({ theme: themeOf(cfg.id), ...cfg, items: clean.sort((a, b) => a.label.localeCompare(b.label, 'de')) });
 }
 const withAliases = (it, extra = []) => ({ id: it.id, label: it.label, aliases: [...(it.aliases ?? []), ...extra] });
 const stripPrefix = (label, re) => (re.test(label) ? [label.replace(re, '')] : []);
@@ -636,6 +843,24 @@ addList({ id: 'kanzler', title: 'Bundeskanzler', prompt: 'Nennt Bundeskanzler de
 addList({ id: 'bundespraesidenten', title: 'Bundespräsidenten', prompt: 'Nennt Bundespräsidenten der Bundesrepublik Deutschland!' }, entries('bundespraesidenten').map((p) => withAliases(p, surnames(p.label))));
 addList({ id: 'us-praesidenten', title: 'US-Präsidenten', prompt: 'Nennt Präsidenten der Vereinigten Staaten!' }, entries('us_praesidenten').map((p) => withAliases(p, surnames(p.label))));
 addList({ id: 'nationalparks-de', title: 'Nationalparks in Deutschland', prompt: 'Nennt Nationalparks in Deutschland!' }, entries('nationalparks_de').map((p) => withAliases(p, stripPrefix(p.label, /^Nationalpark /))), 16);
+
+
+// ---------- Neue Themen: Listen
+addList({ id: 'fussball-weltmeister', title: 'Fußball-Weltmeister', prompt: 'Nennt Länder, die schon Fußball-Weltmeister (Männer) waren!' }, entries('weltmeister_laender').map((s) => withAliases(stateById[s.id] ?? s)), 8);
+addList(
+  { id: 'olympia-staedte', title: 'Olympische Sommerspiele', prompt: 'Nennt Städte, in denen schon Olympische Sommerspiele stattfanden!' },
+  [...new Map(olympiaEditions.map((o) => [o.ort.id, { id: o.ort.id, label: o.ort.label, aliases: cityMap.get(o.ort.id)?.aliases ?? [] }])).values()],
+);
+addList(
+  { id: 'pokemon-gen1', title: 'Pokémon der 1. Generation', prompt: 'Nennt Pokémon mit den Pokédex-Nummern 1 bis 151!' },
+  pokemon.filter((p) => p.nr[0] >= 1 && p.nr[0] <= 151).map((p) => withAliases(p)),
+  151,
+);
+addList(
+  { id: 'nintendo-konsolen', title: 'Spielkonsolen von Nintendo', prompt: 'Nennt Spielkonsolen von Nintendo (auch Handhelds)!' },
+  entries('konsolen').filter((k) => (k.props.hersteller ?? []).some((h) => h.id === 'Q8093')).map((k) => withAliases(k)),
+);
+addList({ id: 'eu-sprachen', title: 'Amtssprachen der EU', prompt: 'Nennt Amtssprachen der Europäischen Union!' }, entries('eu_sprachen').map((s) => withAliases(s)), 24);
 
 // ------------------------------------------------------------------ Schreiben
 const write = (name, obj) => fs.writeFileSync(path.join(OUT, name + '.json'), JSON.stringify(obj));

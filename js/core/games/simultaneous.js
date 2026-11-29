@@ -44,7 +44,7 @@ class SimultaneousMatch extends Match {
 // ------------------------------------------------------------------ Schätzen
 export class Schaetzen extends SimultaneousMatch {
   makeQuestion() {
-    return schaetzenQuestion(this.ctx.used);
+    return schaetzenQuestion(this.ctx.used, this.ctx.settings);
   }
   parseAnswer(v) {
     const n = typeof v === 'number' ? v : parseGermanNumber(v);
@@ -65,7 +65,7 @@ export class Schaetzen extends SimultaneousMatch {
 // ------------------------------------------------------------------ Stimmt's?
 export class Stimmts extends SimultaneousMatch {
   makeQuestion() {
-    return stimmtsQuestion(this.ctx.used);
+    return stimmtsQuestion(this.ctx.used, this.ctx.settings);
   }
   parseAnswer(v) {
     return v === true || v === false ? v : null;

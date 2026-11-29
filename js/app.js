@@ -6,6 +6,7 @@
 // öffentliche Vermittler und – wenn möglich – direkt per WebRTC (js/net.js).
 import { h, cls, tickTimers } from './views/dom.js';
 import { renderMatch } from './views/games.js';
+import { THEMES } from './shared/themes.js';
 import { createHost, createLoopback } from './core/host.js';
 import { loadData } from './core/data.js';
 import { createClient } from './client.js';
@@ -318,6 +319,34 @@ function lobbyView() {
       h('select', { onchange: (e) => setSetting('timeLimit', Number(e.target.value)) }, ...[0, 10, 15, 20, 30, 45, 60, 90].map((n) => h('option', { value: n, selected: room.settings.timeLimit === n }, n ? `${n} Sekunden` : 'kein Limit'))),
     ),
   ];
+  const available = info()?.themes ?? [];
+  const themePicker =
+    room.gameId === 'woliegtdas' || !available.length
+      ? null
+      : h(
+          'div.themes',
+          h('div.muted.small', 'Themen (gemischt, jedes Thema gleich oft)'),
+          h(
+            'div.pool',
+            ...THEMES.filter((t) => available.includes(t.id)).map((t) => {
+              const on = room.settings.themes.includes(t.id);
+              return h(
+                cls('button.chip.theme', on && 'sel'),
+                {
+                  onclick: () => {
+                    const next = on ? room.settings.themes.filter((x) => x !== t.id) : [...room.settings.themes, t.id];
+                    if (!next.some((x) => available.includes(x))) return toast('Mindestens ein Thema muss an sein.');
+                    setSetting('themes', next);
+                  },
+                },
+                on ? '✓ ' : '',
+                t.name,
+              );
+            }),
+            h('button.chip.ghost', { onclick: () => setSetting('themes', THEMES.map((t) => t.id)) }, 'Alle'),
+          ),
+          room.settings.themes.some((t) => available.includes(t)) ? null : h('div.muted.small', 'Für dieses Spiel gibt es zu den gewählten Themen nichts – es wird aus allen Themen gemischt.'),
+        );
   if (room.gameId === 'woliegtdas') {
     settings.push(
       h('label.field', 'Karte', h('select', { onchange: (e) => setSetting('map', e.target.value) }, ...(info()?.maps ?? []).map((m) => h('option', { value: m.id, selected: room.settings.map === m.id }, m.name)))),
@@ -341,6 +370,7 @@ function lobbyView() {
       h('h2', 'Spiel auswählen'),
       h('div.games', ...games.map((g) => h(cls('button.game-card', g.id === room.gameId && 'active'), { onclick: () => send({ t: 'settings', game: g.id }) }, h('b', g.name), h('span', g.short)))),
       h('div.settings', ...settings),
+      themePicker,
       h(
         'div.next-row',
         h('button.btn.primary.big', { disabled: room.players.length < 2 || noData, onclick: () => send({ t: 'start' }) }, room.players.length < 2 ? 'Warte auf Mitspieler …' : `${game?.name ?? 'Spiel'} starten`),

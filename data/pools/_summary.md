@@ -26,6 +26,25 @@ Bundesländer: 16
 - Fakten **gemaelde-jahr**: 131 (z. B. Sternennacht=1889, Das Mädchen mit dem Perlenohrring=1665, Guernica=1937)
 Chemische Elemente: 118
 - Fakten **element-ordnungszahl**: 118 (z. B. Gold=79, Eisen=26, Silber=47)
+- Fakten **verein-gruendung**: 200 (z. B. Real Madrid=1902, Manchester United=1878, FC Liverpool=1892)
+- Fakten **fussballer-geburt**: 200 (z. B. Lionel Messi=1987, Cristiano Ronaldo=1985, Neymar=1992)
+- Fakten **sportler-geburt**: 83 (z. B. Donald Trump=1946, Wladimir Wladimirowitsch Putin=1952, George W. Bush=1946)
+- Fakten **olympia-jahr**: 15 (z. B. Sommerspiele in Rio de Janeiro=2016, Sommerspiele in Peking=2008, Sommerspiele in Athen=1896)
+Fußball-WMs: 26
+- Fakten **serie-start**: 154 (z. B. Game of Thrones=2011, Liv und Maddie=2013, The Big Bang Theory=2007)
+- Fakten **videospiel-jahr**: 110 (z. B. Minecraft=2009, Grand Theft Auto V=2013, Tetris=1985)
+- Fakten **konsole-jahr**: 0
+- ⚠️ Kategorie konsole-jahr zu klein (0) – ausgelassen
+- Fakten **schauspieler-geburt**: 245 (z. B. Charlie Chaplin=1889, Salvador Dalí=1904, Marilyn Monroe=1926)
+- Fakten **musiker-geburt**: 161 (z. B. Michael Jackson=1958, Charlie Chaplin=1889, Marilyn Monroe=1926)
+- Fakten **pokedex**: 250 (z. B. Pikachu=25, Bisasam=1, Glumanda=4)
+- Fakten **ereignis-jahr**: 95 (z. B. Französische Revolution=1789, Koreakrieg=1950, Russische Revolution=1917)
+- Fakten **erfindung-jahr**: 250 (z. B. Computer=1945, Uranus=1781, Neptun=1846)
+- Fakten **element-entdeckung**: 106 (z. B. Wasserstoff=1766, Sauerstoff=1771, Kohlenstoff=1789)
+- Fakten **raumfahrt-jahr**: 50 (z. B. Apollo 11=1969, Cassini-Huygens=1997, Artemis II=2026)
+- Fakten **himmelskoerper-durchmesser**: 68 (z. B. Erde=12742, Mond=3474, Mars=6779)
+- Fakten **tier-gewicht**: 14 (z. B. Eisbär=450, Passer domesticus=0.03, Nord-Giraffe=55)
+- ⚠️ Kategorie tier-gewicht zu klein (14) – ausgelassen
 - Entfernungen **entfernung-welt**: 120 Städte
 - Entfernungen **entfernung-de**: 60 Städte
 Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
@@ -48,6 +67,26 @@ Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
 - Zuordnung **bauwerk-land**: 250 (z. B. Freiheitsstatue → Vereinigte Staaten; Hagia Sophia → Türkei)
 - Zuordnung **unternehmen-land**: 178 (z. B. Google → Vereinigte Staaten; Apple Inc. → Vereinigte Staaten)
 - Zuordnung **band-land**: 189 (z. B. The Beatles → Vereinigtes Königreich; Carpenters → Vereinigte Staaten)
+- Zuordnung **verein-stadion**: 200 (z. B. Real Madrid → Bernabéu; Manchester United → Old Trafford)
+- Zuordnung **verein-land**: 200 (z. B. Real Madrid → Spanien; Manchester United → Vereinigtes Königreich)
+- Zuordnung **fussballer-land**: 200 (z. B. Lionel Messi → Argentinien; Cristiano Ronaldo → Portugal)
+- Zuordnung **sportler-sportart**: 78 (z. B. Donald Trump → Golf; Platon → Pale)
+- Zuordnung **wm-gastgeber**: 23 (z. B. Fußball-WM 2018 → Russland; Fußball-WM 2014 → Brasilien)
+- Zuordnung **olympia-ort**: 26 (z. B. 2012 → London; 2016 → Rio de Janeiro)
+- Zuordnung **videospiel-entwickler**: 80 (z. B. Grand Theft Auto: San Andreas → Rockstar North; Roblox → Roblox Corporation)
+- Zuordnung **konsole-hersteller**: 0
+- ⚠️ Zuordnung konsole-hersteller zu klein – ausgelassen
+- Zuordnung **serie-sender**: 134 (z. B. Game of Thrones → HBO; Liv und Maddie → Disney Channel)
+- Zuordnung **erfindung-erfinder**: 250 (z. B. Computer → Charles Babbage; Uranus → Wilhelm Herschel)
+- Zuordnung **tier-taxon**: 105 (z. B. Löwe → Panthera leo; Mais → Zea mays)
+- Zuordnung **gericht-herkunft**: 134 (z. B. Pizza → Italien; Sushi → Japan)
+- Zuordnung **kaese-herkunft**: 150 (z. B. Mozzarella → Italien; Parmesan → Italien)
+- Zuordnung **getraenk-herkunft**: 73 (z. B. Champagner → Frankreich; Sake → Japan)
+- Zuordnung **wort-en**: 94 (z. B. Sonne → sun; Mond → moon)
+- Zuordnung **wort-fr**: 98 (z. B. Sonne → soleil; Mond → lune)
+- Zuordnung **wort-es**: 97 (z. B. Auge → ojo; Gans → ganso)
+- Zuordnung **wort-it**: 101 (z. B. Sonne → sole; Mond → luna)
+- Zuordnung **land-amtssprache**: 116 (z. B. Türkei → Türkisch; Frankreich → Französisch)
 - Liste **bundeslaender**: 16 (erwartet 16)
 - Liste **landeshauptstaedte**: 16 (erwartet 16)
 - Liste **us-staaten**: 50 (erwartet 50)
@@ -70,5 +109,11 @@ Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
 - Liste **bundespraesidenten**: 12
 - Liste **us-praesidenten**: 45
 - Liste **nationalparks-de**: 17 (erwartet 16)
+- Liste **fussball-weltmeister**: 8 (erwartet 8)
+- Liste **olympia-staedte**: 19
+- Liste **pokemon-gen1**: 154 (erwartet 151)
+- Liste **nintendo-konsolen**: 0
+- ⚠️ Liste nintendo-konsolen zu klein – ausgelassen
+- Liste **eu-sprachen**: 24 (erwartet 24)
 
-Fakten-Kategorien: 24, Zuordnungen: 19, Listen: 22, Orte: 4625
+Fakten-Kategorien: 38, Zuordnungen: 37, Listen: 26, Orte: 4625

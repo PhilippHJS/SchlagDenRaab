@@ -2,7 +2,9 @@
 // gestellte Fragen eines Raums stehen, damit sich nichts wiederholt.
 import { DATA } from './data.js';
 import { MAPS, haversineKm, inBounds } from '../shared/maps.js';
-import { formatValue } from '../shared/format.js';
+import { formatValue, formatNumber } from '../shared/format.js';
+import { THEME_IDS } from '../shared/themes.js';
+import { LOGIC_SCHAETZEN, LOGIC_SORTIEREN, LOGIC_STIMMTS, LOGIC_ZUORDNEN, LOGIC_LISTS, STATIC_LISTS } from './logic.js';
 
 export const rnd = (n) => Math.floor(Math.random() * n);
 export const pick = (arr) => arr[rnd(arr.length)];
@@ -22,6 +24,33 @@ function weighted(entries) {
 }
 
 const fmt = (cat, v) => formatValue(v, cat);
+
+/**
+ * Wählt ausgewogen nach Thema: erst ein Thema (gleich wahrscheinlich unter den erlaubten,
+ * die für dieses Spiel etwas haben), dann einen Kandidaten daraus nach Gewicht.
+ * candidates: [{ theme, weight, ... }]
+ */
+export function pickBalanced(candidates, themes) {
+  const allowed = new Set(themes?.length ? themes : THEME_IDS);
+  let pool = candidates.filter((c) => allowed.has(c.theme ?? 'geo'));
+  if (!pool.length) pool = candidates; // Auswahl passt nicht zu diesem Spiel: alles erlauben
+  if (!pool.length) return null;
+  const present = [...new Set(pool.map((c) => c.theme ?? 'geo'))];
+  const theme = pick(present);
+  return weighted(pool.filter((c) => (c.theme ?? 'geo') === theme).map((c) => ({ v: c, w: c.weight ?? 1 })));
+}
+/** Welche Themen gibt es für ein Spiel überhaupt? (für die Anzeige in der Lobby) */
+export function themesFor(gameId) {
+  const facts = DATA.facts.categories;
+  const lists = {
+    schaetzen: [...facts.filter((c) => c.schaetzen), ...LOGIC_SCHAETZEN],
+    sortieren: [...facts.filter((c) => c.sortieren), ...LOGIC_SORTIEREN],
+    zuordnen: [...DATA.pairs.relations, ...LOGIC_ZUORDNEN],
+    stimmts: [...facts.filter((c) => c.vergleich), ...DATA.pairs.relations.filter((r) => r.stimmt), LOGIC_STIMMTS, { theme: 'geo' }],
+    werweissmehr: [...DATA.lists.lists, ...LOGIC_LISTS, ...STATIC_LISTS],
+  }[gameId];
+  return lists ? THEME_IDS.filter((t) => lists.some((c) => (c.theme ?? 'geo') === t)) : [];
+}
 const capitalize = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Ersetzt {a}, {b}, {l}, {r}, {l.dat}, {r.dat} in Satzvorlagen */
 function fill(template, vars) {
@@ -62,11 +91,18 @@ function cityPair(cat) {
 }
 
 // ---------------------------------------------------------------- Schätzen
-export function schaetzenQuestion(used) {
-  const cats = DATA.facts.categories.filter((c) => c.schaetzen && (c.items?.length >= 10 || c.cities?.length >= 10));
+export function schaetzenQuestion(used, { themes } = {}) {
+  const cats = [...DATA.facts.categories.filter((c) => c.schaetzen && (c.items?.length >= 10 || c.cities?.length >= 10)), ...LOGIC_SCHAETZEN];
   if (!cats.length) return null;
   for (let t = 0; t < 200; t++) {
-    const cat = weighted(cats.map((c) => ({ v: c, w: c.weight ?? 1 })));
+    const cat = pickBalanced(cats, themes);
+    if (cat.make) {
+      const g = cat.make();
+      const key = `s:${cat.id}:${g.key}`;
+      if (used.has(key)) continue;
+      used.add(key);
+      return { id: key, category: g.category, subject: g.subject, hint: null, text: g.text, unit: '', kind: 'number', decimals: 0, value: g.value, stand: null, answerText: formatNumber(g.value) };
+    }
     let item;
     if (cat.kind === 'distance') {
       item = cityPair(cat);
@@ -78,6 +114,7 @@ export function schaetzenQuestion(used) {
     const key = `s:${cat.id}:${item.id}`;
     if (used.has(key)) continue;
     used.add(key);
+    const kind = cat.kind === 'distance' ? 'number' : cat.kind;
     return {
       id: key,
       category: cat.title,
@@ -85,23 +122,38 @@ export function schaetzenQuestion(used) {
       hint: item.hint ?? null,
       text: item.text ?? cat.schaetzen,
       unit: cat.unit,
-      kind: cat.kind === 'distance' ? 'number' : cat.kind,
+      kind,
       decimals: cat.decimals ?? 0,
       value: item.value,
       stand: item.stand ?? null,
-      answerText: fmt({ ...cat, kind: cat.kind === 'distance' ? 'number' : cat.kind }, item.value),
+      answerText: fmt({ ...cat, kind }, item.value),
     };
   }
   return null;
 }
 
 // ---------------------------------------------------------------- Sortieren
-export function sortierenQuestion(used) {
-  const cats = DATA.facts.categories.filter((c) => c.sortieren && (c.items?.length >= 14 || c.cities?.length >= 10));
+export function sortierenQuestion(used, { themes } = {}) {
+  const cats = [...DATA.facts.categories.filter((c) => c.sortieren && (c.items?.length >= 14 || c.cities?.length >= 10)), ...LOGIC_SORTIEREN];
   if (!cats.length) return null;
   for (let t = 0; t < 100; t++) {
-    const cat = weighted(cats.map((c) => ({ v: c, w: c.weight ?? 1 })));
+    const cat = pickBalanced(cats, themes);
     const n = 8 + rnd(5);
+    const direction = Math.random() < 0.5 ? 'asc' : 'desc';
+    if (cat.make) {
+      const g = cat.make(n);
+      if (g.items.length < n) continue;
+      return {
+        id: `o:${cat.id}:${g.items.map((i) => i.label).join(',')}`,
+        category: g.category,
+        prompt: `Ordnet ${g.subjectText} ${g.criterion} – ${direction === 'asc' ? g.asc : g.desc}.`,
+        direction,
+        unit: '',
+        kind: 'number',
+        decimals: 0,
+        items: g.items.map((it) => ({ ...it, hint: null })),
+      };
+    }
     let candidates;
     if (cat.kind === 'distance') {
       candidates = [];
@@ -130,7 +182,6 @@ export function sortierenQuestion(used) {
     const key = `o:${cat.id}:${chosen.map((c) => c.id).sort().join(',')}`;
     if (used.has(key)) continue;
     used.add(key);
-    const direction = Math.random() < 0.5 ? 'asc' : 'desc';
     const s = cat.sortieren;
     const kind = cat.kind === 'distance' ? 'number' : cat.kind;
     return {
@@ -138,7 +189,6 @@ export function sortierenQuestion(used) {
       category: cat.title,
       prompt: `Ordnet ${s.subject} ${s.criterion} – ${direction === 'asc' ? s.asc : s.desc}.`,
       direction,
-      ends: direction === 'asc' ? s.endsAsc : s.endsDesc,
       unit: cat.unit,
       kind,
       decimals: cat.decimals ?? 0,
@@ -201,11 +251,26 @@ export function placeQuestion(mapChoice, used) {
 }
 
 // ---------------------------------------------------------------- Zuordnen
-export function zuordnenQuestion(used) {
-  const rels = DATA.pairs.relations.filter((r) => r.zuordnen !== false && r.pairs.length >= 14);
+export function zuordnenQuestion(used, { themes } = {}) {
+  const rels = [...DATA.pairs.relations.filter((r) => r.zuordnen !== false && r.pairs.length >= 14), ...LOGIC_ZUORDNEN];
   if (!rels.length) return null;
   for (let t = 0; t < 100; t++) {
-    const rel = weighted(rels.map((r) => ({ v: r, w: r.weight ?? 1 })));
+    const rel = pickBalanced(rels, themes);
+    if (rel.make) {
+      const g = rel.make();
+      if (!g) continue;
+      return {
+        id: `z:${rel.id}:${g.pairs.map((p) => p.l.label).join(',')}`,
+        category: g.category,
+        prompt: g.prompt,
+        leftTitle: g.leftTitle,
+        rightTitle: g.rightTitle,
+        left: shuffle(g.pairs.map((p) => ({ id: p.l.id, label: p.l.label, hint: null }))),
+        right: shuffle([...g.pairs.map((p) => p.r), g.distractor]),
+        solution: Object.fromEntries(g.pairs.map((p) => [p.l.id, p.r.id])),
+        distractor: g.distractor.id,
+      };
+    }
     const chosen = [];
     const leftLabels = new Set();
     const rightLabels = new Set();
@@ -250,11 +315,8 @@ export function zuordnenQuestion(used) {
 }
 
 // ---------------------------------------------------------------- Stimmt's?
-function compareStatement(used) {
-  const cats = DATA.facts.categories.filter((c) => c.vergleich && c.items?.length >= 10);
-  if (!cats.length) return null;
+function compareStatement(used, cat) {
   for (let t = 0; t < 100; t++) {
-    const cat = weighted(cats.map((c) => ({ v: c, w: c.weight ?? 1 })));
     const a = pick(cat.items);
     const b = pick(cat.items);
     if (a.id === b.id || a.label === b.label) continue;
@@ -313,11 +375,8 @@ function geoStatement(used) {
   return null;
 }
 
-function relationStatement(used) {
-  const rels = DATA.pairs.relations.filter((r) => r.stimmt && r.pairs.length >= 10);
-  if (!rels.length) return null;
+function relationStatement(used, rel) {
   for (let t = 0; t < 100; t++) {
-    const rel = weighted(rels.map((r) => ({ v: r, w: r.weight ?? 1 })));
     const p = pick(rel.pairs);
     const key = `t:r:${rel.id}:${p.l.id}`;
     if (used.has(key)) continue;
@@ -331,7 +390,10 @@ function relationStatement(used) {
       if (decoys.length) {
         r = pick(decoys);
       } else {
-        const other = pick(rel.pairs);
+        // Plausible falsche Antwort: möglichst aus demselben Kontinent
+        const cont = p.r[0].cont;
+        const near = cont ? rel.pairs.filter((q) => q.r[0].cont === cont && !validIds.has(q.r[0].id)) : [];
+        const other = near.length && Math.random() < 0.85 ? pick(near) : pick(rel.pairs);
         r = other.r[0];
         if (validIds.has(r.id) || p.r.some((x) => x.label === r.label)) continue;
       }
@@ -348,25 +410,41 @@ function relationStatement(used) {
   return null;
 }
 
-export function stimmtsQuestion(used) {
-  const gens = [
-    { v: compareStatement, w: 5 },
-    { v: geoStatement, w: 2 },
-    { v: relationStatement, w: 3 },
+export function stimmtsQuestion(used, { themes } = {}) {
+  const candidates = [
+    ...DATA.facts.categories.filter((c) => c.vergleich && c.items?.length >= 10).map((c) => ({ theme: c.theme, weight: c.weight ?? 1, gen: () => compareStatement(used, c) })),
+    ...DATA.pairs.relations.filter((r) => r.stimmt && r.pairs.length >= 10).map((r) => ({ theme: r.theme, weight: r.weight ?? 1, gen: () => relationStatement(used, r) })),
+    { theme: 'geo', weight: 2, gen: () => geoStatement(used) },
+    {
+      theme: LOGIC_STIMMTS.theme,
+      weight: 3,
+      gen: () => {
+        for (let t = 0; t < 20; t++) {
+          const q = LOGIC_STIMMTS.make();
+          if (!q || used.has(q.key)) continue;
+          used.add(q.key);
+          return { id: q.key, category: q.category, text: q.text, truth: q.truth, explanation: q.explanation };
+        }
+        return null;
+      },
+    },
   ];
-  for (let t = 0; t < 10; t++) {
-    const q = weighted(gens)(used);
+  for (let t = 0; t < 30; t++) {
+    const c = pickBalanced(candidates, themes);
+    const q = c?.gen();
     if (q) return q;
   }
   return null;
 }
 
 // ---------------------------------------------------------------- Wer weiß mehr?
-export function listQuestion(used) {
-  const lists = DATA.lists.lists.filter((l) => l.items.length >= 8);
-  if (!lists.length) return null;
+export function listQuestion(used, { themes } = {}) {
+  const all = [...DATA.lists.lists, ...LOGIC_LISTS, ...STATIC_LISTS].filter((l) => l.items.length >= 8);
+  if (!all.length) return null;
+  const allowed = new Set(themes?.length ? themes : THEME_IDS);
+  const lists = all.some((l) => allowed.has(l.theme)) ? all.filter((l) => allowed.has(l.theme)) : all;
   const fresh = lists.filter((l) => !used.has(`l:${l.id}`));
-  const list = pick(fresh.length ? fresh : lists);
+  const list = pickBalanced(fresh.length ? fresh : lists, themes);
   used.add(`l:${list.id}`);
   return list;
 }

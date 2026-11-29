@@ -54,7 +54,7 @@ class TurnMatch extends Match {
 // ------------------------------------------------------------------ Sortieren
 export class Sortieren extends TurnMatch {
   setup() {
-    const q = sortierenQuestion(this.ctx.used);
+    const q = sortierenQuestion(this.ctx.used, this.ctx.settings);
     if (!q) return this.fail('Für „Sortieren“ sind keine Daten verfügbar.');
     this.q = q;
     this.byId = Object.fromEntries(q.items.map((it) => [it.id, it]));
@@ -123,7 +123,7 @@ export class Sortieren extends TurnMatch {
 // ------------------------------------------------------------------ Zuordnen
 export class Zuordnen extends TurnMatch {
   setup() {
-    const q = zuordnenQuestion(this.ctx.used);
+    const q = zuordnenQuestion(this.ctx.used, this.ctx.settings);
     if (!q) return this.fail('Für „Zuordnen“ sind keine Daten verfügbar.');
     this.q = q;
     this.matches = []; // { left, right, by }
@@ -172,7 +172,7 @@ const REASONS = {
 
 export class WerWeissMehr extends TurnMatch {
   setup() {
-    const list = listQuestion(this.ctx.used);
+    const list = listQuestion(this.ctx.used, this.ctx.settings);
     if (!list) return this.fail('Für „Wer weiß mehr?“ sind keine Listen verfügbar.');
     this.list = list;
     this.index = buildIndex(list.items);

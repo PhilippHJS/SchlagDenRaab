@@ -12,7 +12,7 @@
 //   { t: 'hb', h } (an alle, regelmäßig)   { t: 'closed', h }
 
 import { GAMES, gameList, sanitizeSettings } from './games/index.js';
-import { availableMaps } from './generators.js';
+import { availableMaps, themesFor } from './generators.js';
 import { dataSummary } from './data.js';
 import { MAPS } from '../shared/maps.js';
 
@@ -46,6 +46,7 @@ export function createHost({ now = () => Date.now(), timers = globalThis } = {})
     return {
       games: gameList(),
       maps: [{ id: 'mix', name: 'Wechselnde Karten' }, ...availableMaps().map((id) => ({ id, name: MAPS[id].name }))],
+      themes: themesFor(room.gameId),
       data: dataSummary(),
     };
   }
@@ -112,7 +113,7 @@ export function createHost({ now = () => Date.now(), timers = globalThis } = {})
         }
         if (c.game && GAMES[c.game] && c.game !== room.gameId) {
           room.gameId = c.game;
-          room.settings = sanitizeSettings(room.gameId);
+          room.settings = sanitizeSettings(room.gameId, { themes: room.settings.themes }); // Themen bleiben
         }
         room.settings = sanitizeSettings(room.gameId, { ...room.settings, ...(c.settings ?? {}) });
         break;

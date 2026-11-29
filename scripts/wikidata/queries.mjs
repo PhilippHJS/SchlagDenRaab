@@ -249,9 +249,9 @@ export const DATASETS = [
   },
   {
     name: 'sportler',
-    // Menschen mit Sportart, deren Beruf eine Art Sportler ist (schließt z. B. Politiker mit Hobby aus)
-    base: '{ SELECT ?i WHERE { ?i wdt:P641 [] ; wikibase:sitelinks ?s . FILTER(?s >= 70) } } ?i wdt:P31 wd:Q5 . FILTER EXISTS { ?i wdt:P106/wdt:P279* wd:Q2066131 }',
-    minSitelinks: 70,
+    // Menschen mit Sportart; Nicht-Sportler (Politiker mit Hobby …) filtert build-pools über den Beruf
+    base: '?i wdt:P31 wd:Q5 ; wdt:P641 [] .',
+    minSitelinks: 90,
     props: { sport: { p: 'P641', kind: 'entity' }, geburt: { p: 'P569', kind: 'time' }, beruf: { p: 'P106', kind: 'entity' } },
   },
   {
@@ -283,7 +283,8 @@ export const DATASETS = [
   },
   {
     name: 'konsolen',
-    base: '?i wdt:P31/wdt:P279* wd:Q8076 .',
+    // Konsolen sind in Wikidata meist Unterklassen („PlayStation 2“ ist eine Art Heimkonsole)
+    base: ['?i wdt:P279+ wd:Q8076 .', '?i wdt:P31/wdt:P279* wd:Q8076 .'],
     minSitelinks: 15,
     aliases: true,
     props: { datum: { p: 'P577', kind: 'time' }, hersteller: { p: 'P176', kind: 'entity' } },

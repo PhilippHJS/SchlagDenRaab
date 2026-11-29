@@ -1,5 +1,6 @@
 import { Schaetzen, Stimmts, WoLiegtDas } from './simultaneous.js';
 import { Sortieren, Zuordnen, WerWeissMehr } from './turnbased.js';
+import { THEME_IDS } from '../../shared/themes.js';
 
 // timeLimit: Sekunden pro Frage bzw. Zug (0 = kein Limit)
 export const GAMES = {
@@ -54,5 +55,8 @@ export function sanitizeSettings(gameId, raw = {}) {
   const t = Number(raw.timeLimit);
   if (Number.isInteger(t) && t >= 0 && t <= 300) s.timeLimit = t;
   if (gameId === 'woliegtdas' && typeof raw.map === 'string') s.map = raw.map;
+  // Themen (bei „Wo liegt das?“ ohne Bedeutung)
+  s.themes = Array.isArray(raw.themes) ? THEME_IDS.filter((t) => raw.themes.includes(t)) : [...THEME_IDS];
+  if (!s.themes.length) s.themes = [...THEME_IDS];
   return s;
 }

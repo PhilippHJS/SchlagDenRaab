@@ -11,7 +11,25 @@ Sechs Spiele aus „Schlag den Raab“ / „Schlag den Star“ für **zwei Spiel
 | **Stimmt's?** | Stimmt die Aussage oder nicht? Jede richtige Antwort gibt einen Punkt. |
 | **Wer weiß mehr?** | Abwechselnd Begriffe einer Kategorie nennen (z. B. Bundesländer, EU-Staaten, chemische Elemente). Wer falsch liegt, etwas doppelt nennt oder zu lange braucht, verliert die Runde. |
 
-Pro Spiel einstellbar: Gewinnpunkte („wer zuerst X Punkte hat“) und Zeitlimit. Wer anfängt, wechselt sich ab.
+Pro Spiel einstellbar: Gewinnpunkte („wer zuerst X Punkte hat“), Zeitlimit und Themen. Wer anfängt, wechselt sich ab.
+
+## Themen
+
+Alle Fragen gehören zu einem von acht Themen. Beim Spielen wird zuerst ein Thema gezogen – jedes gleich oft –,
+dann eine Kategorie daraus. In der Lobby lassen sich Themen an- und abwählen.
+
+| Thema | Beispiele |
+|---|---|
+| Geografie | Berghöhen, Einwohner, Flüsse, Hauptstädte, Kfz-Kennzeichen, Bundesländer, Entfernungen |
+| Geschichte & Allgemeinwissen | Kriege und Revolutionen, Erfindungen und Entdeckungen, Unternehmen, Währungen, Kanzler und Präsidenten, Sternzeichen |
+| Wissenschaft & Natur | Chemische Elemente (Ordnungszahl, Symbol, Entdeckung), Himmelskörper, Raumfahrt, wissenschaftliche Namen, Planeten |
+| Sport | Fußballvereine (Gründung, Stadion, Land), Fußballer, Sportler und Sportarten, Fußball-WMs, Olympische Spiele, Stadien |
+| Popkultur & Gaming | Filme, Serien, Songs, Alben, Bands, Schauspieler, Musiker, Videospiele, Pokémon |
+| Kunst & Literatur | Bücher und Autoren, Gemälde und Maler, Opern und Komponisten, berühmte Persönlichkeiten |
+| Essen & Trinken | Herkunft von Gerichten, Käse und Getränken |
+| Logik & Sprache | Kopfrechnen, Rechnungen sortieren und zuordnen, Primzahlen, Vokabeln (Englisch, Französisch, Spanisch, Italienisch), Amtssprachen |
+
+Die Rechen- und Logikfragen werden erzeugt statt aus Wikidata geladen, sind also immer exakt richtig.
 
 ## Spielen
 

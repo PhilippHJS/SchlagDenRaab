@@ -92,6 +92,9 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 .game-card b { display: block; font-size: 17px; margin-bottom: 4px; }
 .game-card span { font-size: 13px; color: var(--muted); }
 .game-card.active { border-color: var(--accent); background: rgba(255, 138, 31, 0.1); }
+.themes { margin-top: 14px; display: grid; gap: 8px; }
+.chip.theme { font-size: 14px; padding: 7px 12px; }
+.chip.ghost { background: transparent; font-size: 14px; padding: 7px 12px; }
 .settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
 
 /* ---------- Spielkopf ---------- */
