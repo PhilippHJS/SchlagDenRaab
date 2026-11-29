@@ -201,9 +201,16 @@ const bergeBekannt = (() => {
   const curated = bestPerLabel(entries('berge_bekannt'));
   return curated.length ? curated : entries('berge').filter((m) => m.sl >= 60);
 })();
+// Nur Statue ohne Sockel eingetragen → die Höhe wäre irreführend
+const HEIGHT_UNCLEAR = new Set(['Freiheitsstatue', 'Hermannsdenkmal', 'Notre-Dame de Paris']);
 const bauwerkeBekannt = (() => {
   const curated = bestPerLabel(entries('bauwerke_bekannt'));
   return curated.length ? curated : entries('bauwerke_hoehe').filter((r) => r.sl >= 45);
+})();
+// Sehenswürdigkeiten nur die bekanntesten (sonst viele Ausgrabungsstätten, die kaum jemand kennt) + kuratierte Bauwerke
+const bekannteBauwerke = (() => {
+  const seen = new Set();
+  return [...entries('sehenswuerdigkeiten').filter((r) => r.sl >= 65), ...bauwerkeBekannt].filter((r) => !seen.has(r.id) && seen.add(r.id));
 })();
 
 addCategory(
@@ -357,12 +364,13 @@ addCategory(
     sortieren: { subject: 'diese Bauwerke', criterion: 'nach ihrer Höhe', asc: 'vom niedrigsten zum höchsten', desc: 'vom höchsten zum niedrigsten' },
     vergleich: { more: '{a} ist höher als {b}.', less: '{a} ist niedriger als {b}.' },
   },
-  bauwerkeBekannt.map((r) => {
-    const v = quantity(r.props.hoehe, 0.02);
+  bauwerkeBekannt.filter((r) => !HEIGHT_UNCLEAR.has(r.label)).map((r) => {
+    // Bei bekannten Bauwerken mit mehreren Angaben (Dach/Spitze) zählt die Gesamthöhe = größter Wert
+    const v = quantity(r.props.hoehe, 0.02) ?? Math.max(0, ...bestRank(r.props.hoehe).map((x) => x.v).filter(Number.isFinite));
     const ort = firstLabel(r.props.ort);
     const land = countryHint(r.props.land, 1);
     return v && { id: r.id, label: r.label, sl: r.sl, value: Math.round(v), hint: [ort, land].filter(Boolean).join(', ') || null };
-  }).filter((r) => r && r.value >= 60 && r.value < 1000),
+  }).filter((r) => r && r.value >= 20 && r.value < 1000),
 );
 
 addCategory(
@@ -663,8 +671,8 @@ for (const m of bergeBekannt) {
   const country = m.props.land?.map((l) => l.id).find((id) => stateById[id]);
   if (coord && country) addPlace({ id: m.id, label: m.label, kind: 'berg', lat: coord.lat, lon: coord.lon, country, sl: m.sl });
 }
-for (const list of [entries('sehenswuerdigkeiten'), bauwerkeBekannt]) {
-  for (const s of list.filter(suitable)) {
+{
+  for (const s of bekannteBauwerke.filter(suitable)) {
     const coord = s.props.coord?.[0];
     const country = s.props.land?.map((l) => l.id).find((id) => stateById[id]);
     if (coord && country) addPlace({ id: s.id, label: s.label, kind: 'bauwerk', lat: coord.lat, lon: coord.lon, country, sl: s.sl });
@@ -755,12 +763,12 @@ addRelation(
 const countryRel = (cfg, dsName, prop, limit, filter) =>
   addRelation(
     { limit, ...cfg },
-    entries(dsName).filter(filter ?? (() => true)).map((r) => {
+    (Array.isArray(dsName) ? dsName : entries(dsName)).filter(filter ?? (() => true)).map((r) => {
       const ids = [...new Set((r.props[prop] ?? []).map((v) => v.id))].filter((id) => stateById[id]);
       return { l: { id: r.id, label: r.label }, r: ids.map(countryEnt), sl: r.sl };
     }),
   );
-countryRel({ id: 'bauwerk-land', title: 'Bauwerke', leftTitle: 'Bauwerk', rightTitle: 'Land', prompt: 'Ordnet jedes Bauwerk dem Land zu, in dem es steht.', stimmt: '{l} steht in {r.dat}.' }, 'sehenswuerdigkeiten', 'land', 250, (r) => suitable(r) && !named(r.props.land).some((l) => ['Q219060', 'Q801'].includes(l.id)));
+countryRel({ id: 'bauwerk-land', title: 'Bauwerke', leftTitle: 'Bauwerk', rightTitle: 'Land', prompt: 'Ordnet jedes Bauwerk dem Land zu, in dem es steht.', stimmt: '{l} steht in {r.dat}.' }, bekannteBauwerke, 'land', 250, (r) => suitable(r) && !named(r.props.land).some((l) => ['Q219060', 'Q801'].includes(l.id)));
 countryRel({ id: 'unternehmen-land', title: 'Unternehmen', leftTitle: 'Unternehmen', rightTitle: 'Land', prompt: 'Ordnet jedes Unternehmen seinem Heimatland zu.', stimmt: '{l} ist ein Unternehmen aus {r.dat}.' }, 'unternehmen', 'land', 200);
 countryRel({ id: 'band-land', title: 'Bands', leftTitle: 'Band', rightTitle: 'Herkunft', prompt: 'Ordnet jede Band ihrem Herkunftsland zu.', stimmt: 'Die Band {l} kommt aus {r.dat}.' }, 'bands', 'herkunft', 200);
 

@@ -13,7 +13,7 @@ Bundesländer: 16
 - Fakten **fluss-laenge**: 200 (z. B. Nil=6650, Amazonas=6400, Donau=2850)
 - Fakten **see-flaeche**: 150 (z. B. Kaspisches Meer=386400, Baikalsee=31722, Victoriasee=68100)
 - Fakten **insel-flaeche**: 150 (z. B. Guam=544, Réunion=2512, Großbritannien=228938)
-- Fakten **bauwerk-hoehe**: 69 (z. B. Eiffelturm=330, Taj Mahal=73, Burj Khalifa=828)
+- Fakten **bauwerk-hoehe**: 83 (z. B. Eiffelturm=330, Taj Mahal=73, Hagia Sophia=55)
 - Fakten **stadion-plaetze**: 120 (z. B. Kolosseum=65000, Maracanã=78838, Bernabéu=83186)
 - Fakten **film-jahr**: 300 (z. B. Titanic=1997, Forrest Gump=1994, Der Pate=1972)
 - Fakten **buch-jahr**: 236 (z. B. Der kleine Prinz=1943, Der Herr der Ringe=1954, Don Quijote=1605)
@@ -46,7 +46,7 @@ Fußball-WMs: 26
 - ⚠️ Kategorie tier-gewicht zu klein (14) – ausgelassen
 - Entfernungen **entfernung-welt**: 120 Städte
 - Entfernungen **entfernung-de**: 60 Städte
-Orte: 3870 (Städte 3110, Berge 80, Bauwerke 680)
+Orte: 3382 (Städte 3110, Berge 80, Bauwerke 192)
 - Zuordnung **land-hauptstadt**: 150 (z. B. Türkei → Ankara; Frankreich → Paris)
 - Zuordnung **bundesland-hauptstadt**: 14 (z. B. Bayern → München; Baden-Württemberg → Stuttgart)
 - Zuordnung **usstaat-hauptstadt**: 50 (z. B. Kalifornien → Sacramento; Hawaii → Honolulu)
@@ -63,7 +63,7 @@ Orte: 3870 (Städte 3110, Berge 80, Bauwerke 680)
 - Zuordnung **land-tld**: 130 (z. B. Türkei → .tr; Frankreich → .fr)
 - Zuordnung **land-waehrung**: 130 (z. B. Türkei → türkische Lira; Vereinigte Staaten → US-Dollar)
 - Zuordnung **stadt-kfz**: 120 (z. B. Berlin → B; München → M/MUC)
-- Zuordnung **bauwerk-land**: 250 (z. B. Freiheitsstatue → Vereinigte Staaten; Hagia Sophia → Türkei)
+- Zuordnung **bauwerk-land**: 185 (z. B. Eiffelturm → Frankreich; Taj Mahal → Indien)
 - Zuordnung **unternehmen-land**: 178 (z. B. Google → Vereinigte Staaten; Apple Inc. → Vereinigte Staaten)
 - Zuordnung **band-land**: 189 (z. B. The Beatles → Vereinigtes Königreich; Carpenters → Vereinigte Staaten)
 - Zuordnung **verein-stadion**: 200 (z. B. Real Madrid → Bernabéu; Manchester United → Old Trafford)
@@ -113,4 +113,4 @@ Orte: 3870 (Städte 3110, Berge 80, Bauwerke 680)
 - Liste **nintendo-konsolen**: 30
 - Liste **eu-sprachen**: 24 (erwartet 24)
 
-Fakten-Kategorien: 39, Zuordnungen: 38, Listen: 27, Orte: 3870
+Fakten-Kategorien: 39, Zuordnungen: 38, Listen: 27, Orte: 3382
