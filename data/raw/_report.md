@@ -1,17 +1,14 @@
-# Wikidata-Abruf 2026-11-29T16:56:45.287Z
+# Wikidata-Abruf 2026-11-29T17:01:13.973Z
 
-Nur: sportler, konsolen
+Nur: sportler
 
 ## sportler
-- **FEHLER:** sportler Basis 1/1: HTTP 504 nach 65011 ms: upstream request timeout
+- Basis: 218 Elemente
+- mit deutschem Namen: 218
+- sport (P641): 218
+- geburt (P569): 218
+- beruf (P106): 218
+- Namen verknüpfter Elemente über die API ergänzt: 9
+- Dauer: 108.9 s
 
-## konsolen
-- Basis: 131 Elemente
-- Namen über die Wikidata-API ergänzt: 0
-- mit deutschem Namen: 129
-- datum (P577): 118
-- hersteller (P176): 118
-- Namen verknüpfter Elemente über die API ergänzt: 5
-- Dauer: 6.8 s
-
-Abfragen insgesamt: 13, fehlgeschlagene Datensätze: 1
+Abfragen insgesamt: 19, fehlgeschlagene Datensätze: 0
