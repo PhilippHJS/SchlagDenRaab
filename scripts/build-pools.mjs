@@ -121,7 +121,7 @@ function countryForms(label) {
   const g = ARTICLE[label];
   if (!g) return { nom: label, dat: label };
   const art = { f: ['die', 'der'], m: ['der', 'dem'], pl: ['die', 'den'], n: ['das', 'dem'] }[g];
-  return { nom: `${art[0]} ${adjDecline(label, 'nom')}`, dat: `${art[1]} ${adjDecline(label, 'dat')}` };
+  return { nom: `${art[0]} ${adjDecline(label, 'nom')}`, dat: `${art[1]} ${adjDecline(label, 'dat')}`, pl: g === 'pl' };
 }
 
 // ------------------------------------------------------------------ Länder
@@ -165,7 +165,7 @@ function addCategory(cfg, items) {
   }
   categories.push({
     ...cfg,
-    items: list.map(({ id, label, hint, value, sl, stand, nom }) => ({ id, label, hint: hint ?? null, value, sl, stand: stand ?? null, ...(nom && nom !== label ? { nom } : {}) })),
+    items: list.map(({ id, label, hint, value, sl, stand, nom, pl }) => ({ id, label, hint: hint ?? null, value, sl, stand: stand ?? null, ...(nom && nom !== label ? { nom } : {}), ...(pl ? { pl } : {}) })),
   });
 }
 
@@ -194,7 +194,7 @@ addCategory(
     sortieren: { subject: 'diese Länder', criterion: 'nach ihrer Einwohnerzahl', asc: 'von den wenigsten zu den meisten Einwohnern', desc: 'von den meisten zu den wenigsten Einwohnern' },
     vergleich: { more: '{a} hat mehr Einwohner als {b}.', less: '{a} hat weniger Einwohner als {b}.' },
   },
-  states.filter((s) => s.pop && s.pop.year >= now - 12).map((s) => ({ id: s.id, label: s.label, nom: s.forms.nom, sl: s.sl, value: s.pop.v, stand: s.pop.year })),
+  states.filter((s) => s.pop && s.pop.year >= now - 12).map((s) => ({ id: s.id, label: s.label, nom: s.forms.nom, pl: s.forms.pl, sl: s.sl, value: s.pop.v, stand: s.pop.year })),
 );
 
 addCategory(
@@ -204,7 +204,7 @@ addCategory(
     sortieren: { subject: 'diese Länder', criterion: 'nach ihrer Fläche', asc: 'vom kleinsten zum größten', desc: 'vom größten zum kleinsten' },
     vergleich: { more: '{a} ist flächenmäßig größer als {b}.', less: '{a} ist flächenmäßig kleiner als {b}.' },
   },
-  states.filter((s) => s.area).map((s) => ({ id: s.id, label: s.label, nom: s.forms.nom, sl: s.sl, value: Math.round(s.area / 1e6) })),
+  states.filter((s) => s.area).map((s) => ({ id: s.id, label: s.label, nom: s.forms.nom, pl: s.forms.pl, sl: s.sl, value: Math.round(s.area / 1e6) })),
 );
 
 // Städte (Welt + ausgewählte Länder + Deutschland)

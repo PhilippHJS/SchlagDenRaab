@@ -25,13 +25,14 @@ const fmt = (cat, v) => formatValue(v, cat);
 const capitalize = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Ersetzt {a}, {b}, {l}, {r}, {l.dat}, {r.dat} in Satzvorlagen */
 function fill(template, vars) {
-  return capitalize(
-    template.replace(/\{(\w)(?:\.(\w+))?\}/g, (_, key, form) => {
-      const v = vars[key];
-      if (!v) return '';
-      return (form && v[form]) || v.nom || v.label;
-    }),
-  );
+  let text = template.replace(/\{(\w)(?:\.(\w+))?\}/g, (_, key, form) => {
+    const v = vars[key];
+    if (!v) return '';
+    return (form && v[form]) || v.nom || v.label;
+  });
+  // Plural-Subjekt am Satzanfang („Die Philippinen sind …“)
+  if (template.startsWith('{a}') && vars.a?.pl) text = text.replace(/^(.+?) ist /, '$1 sind ').replace(/^(.+?) hat /, '$1 haben ');
+  return capitalize(text.replace(/\bvon dem /g, 'vom ').replace(/\bin dem /g, 'im '));
 }
 
 /** Zwei Werte gelten als „verschieden genug“, um sie eindeutig zu sortieren/vergleichen. */
@@ -281,7 +282,7 @@ const DIRS = [
   { word: 'westlicher', axis: 'lon', sign: -1 },
 ];
 function geoStatement(used) {
-  const cities = DATA.places.places.filter((p) => p.kind === 'stadt' && (p.sl ?? 0) >= 80);
+  const cities = DATA.places.places.filter((p) => p.kind === 'stadt' && (p.pop ?? 0) >= 800000 && (p.sl ?? 0) >= 100);
   if (cities.length < 20) return null;
   for (let t = 0; t < 200; t++) {
     const a = pick(cities);
@@ -324,7 +325,7 @@ function relationStatement(used) {
     } else {
       const validIds = new Set(p.r.map((x) => x.id));
       const decoys = (p.decoys ?? []).filter((d) => !validIds.has(d.id));
-      if (decoys.length && Math.random() < 0.8) {
+      if (decoys.length) {
         r = pick(decoys);
       } else {
         const other = pick(rel.pairs);

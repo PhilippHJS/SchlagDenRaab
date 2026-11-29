@@ -241,7 +241,8 @@ function sortieren(match, ctx) {
   const sel = ctx.local.sel && match.pool.some((p) => p.id === ctx.local.sel) ? ctx.local.sel : null;
   const asc = match.direction === 'asc';
 
-  const listEls = [h('div.sort-end', asc ? '▲ kleinster Wert' : '▲ größter Wert')];
+  const [lowEnd, highEnd] = match.kind === 'year' ? ['frühestes Jahr', 'spätestes Jahr'] : ['kleinster Wert', 'größter Wert'];
+  const listEls = [h('div.sort-end', `▲ ${asc ? lowEnd : highEnd}`)];
   const slot = (pos) => {
     const wrong = match.wrong && match.phase !== 'play' && match.wrong.position === pos;
     if (wrong) return h('div.slot.wrong', `✘ hier einsortiert: ${match.pool.find((p) => p.id === match.wrong.id)?.label ?? ''}`);
@@ -255,7 +256,7 @@ function sortieren(match, ctx) {
     );
   });
   listEls.push(slot(match.list.length));
-  listEls.push(h('div.sort-end', asc ? '▼ größter Wert' : '▼ kleinster Wert'));
+  listEls.push(h('div.sort-end', `▼ ${asc ? highEnd : lowEnd}`));
 
   const pool = h(
     'div.pool',

@@ -107,6 +107,7 @@ export class Sortieren extends TurnMatch {
       prompt: this.q.prompt,
       category: this.q.category,
       direction: this.q.direction,
+      kind: this.q.kind,
       list: this.list.map((id) => ({ ...pub(id), by: this.placedBy[id] })),
       pool: this.pool.map(pub),
       wrong: this.wrong,
