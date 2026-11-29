@@ -1,20 +1,21 @@
-# Wikidata-Abruf 2026-11-29T13:32:45.838Z
+# Wikidata-Abruf 2026-11-29T14:18:09.824Z
 
 ## laender
-- Basis: 196 Elemente
-- mit deutschem Namen: 196
-- einwohner (P1082): 196
-- flaeche (P2046): 196
-- hauptstadt (P36): 196
-- kontinent (P30): 196
-- iso2 (P297): 196
-- isonum (P299): 195
-- tld (P78): 196
-- kfz (P395): 173
-- waehrung (P38): 196
-- nachbarn (P47): 192
-- coord (P625): 196
-- Dauer: 75.9 s
+- Basis: 197 Elemente
+- mit deutschem Namen: 197
+- einwohner (P1082): 197
+- flaeche (P2046): 197
+- hauptstadt (P36): 197
+- kontinent (P30): 197
+- iso2 (P297): 197
+- isonum (P299): 196
+- tld (P78): 197
+- kfz (P395): 174
+- waehrung (P38): 197
+- nachbarn (P47): 193
+- coord (P625): 197
+- Namen verknüpfter Elemente über die API ergänzt: 4
+- Dauer: 24.7 s
 
 ## bundeslaender
 - Basis: 16 Elemente
@@ -23,192 +24,224 @@
 - flaeche (P2046): 16
 - hauptstadt (P36): 14
 - coord (P625): 16
-- Dauer: 28.9 s
+- Dauer: 1.4 s
 
 ## us_staaten
 - Basis: 50 Elemente
-- mit deutschem Namen: 49
-- einwohner (P1082): 49
-- flaeche (P2046): 49
-- hauptstadt (P36): 49
-- Dauer: 54.2 s
+- mit deutschem Namen: 50
+- einwohner (P1082): 50
+- flaeche (P2046): 50
+- hauptstadt (P36): 50
+- Dauer: 2.9 s
 
 ## kantone
 - Basis: 27 Elemente
 - mit deutschem Namen: 27
 - hauptstadt (P36): 26
-- Dauer: 24.3 s
+- Dauer: 1.2 s
 
 ## at_bundeslaender
 - Basis: 9 Elemente
 - mit deutschem Namen: 9
 - hauptstadt (P36): 8
-- Dauer: 11.0 s
+- Dauer: 0.6 s
 
 ## staedte_welt
-- **FEHLER:** staedte_welt Basis 1/1: HTTP 504 nach 65019 ms: upstream request timeout
+- Basis: 1590 Elemente
+- mit deutschem Namen: 1590
+- einwohner (P1082): 1590
+- coord (P625): 1589
+- land (P17): 1590
+- Namen verknüpfter Elemente über die API ergänzt: 1
+- Dauer: 16.0 s
 
 ## staedte_de
-- **FEHLER:** staedte_de Basis 1/1: HTTP 504 nach 71585 ms: upstream request timeout
+- Basis: 666 Elemente
+- mit deutschem Namen: 666
+- einwohner (P1082): 666
+- coord (P625): 666
+- kfz (P395): 586
+- Dauer: 14.4 s
 
 ## staedte_laender
-- **FEHLER:** staedte_laender Basis 1/1: HTTP 504 nach 65056 ms: upstream request timeout
+- Basis: 1016 Elemente
+- mit deutschem Namen: 1016
+- einwohner (P1082): 1016
+- coord (P625): 1016
+- land (P17): 1016
+- Dauer: 9.7 s
 
 ## berge
 - Basis: 670 Elemente
+- Namen über die Wikidata-API ergänzt: 0
 - mit deutschem Namen: 663
 - hoehe (P2044): 652
 - coord (P625): 660
 - land (P17): 652
 - gebirge (P4552): 518
-- Dauer: 137.0 s
+- Namen verknüpfter Elemente über die API ergänzt: 61
+- Dauer: 17.7 s
 
 ## fluesse
 - Basis: 930 Elemente
+- Namen über die Wikidata-API ergänzt: 0
 - mit deutschem Namen: 929
 - laenge (P2043): 928
 - muendung (P403): 926
 - land (P17): 928
-- Dauer: 159.5 s
+- Namen verknüpfter Elemente über die API ergänzt: 34
+- Dauer: 20.9 s
 
 ## seen
-- Basis: 209 Elemente
-- mit deutschem Namen: 207
-- flaeche (P2046): 205
-- land (P17): 207
-- Dauer: 118.9 s
+- Basis: 208 Elemente
+- Namen über die Wikidata-API ergänzt: 0
+- mit deutschem Namen: 206
+- flaeche (P2046): 204
+- land (P17): 206
+- Dauer: 7.9 s
 
 ## inseln
 - Basis: 454 Elemente
-- mit deutschem Namen: 453
-- flaeche (P2046): 448
-- land (P17): 448
-- Dauer: 56.5 s
+- mit deutschem Namen: 454
+- flaeche (P2046): 449
+- land (P17): 449
+- Namen verknüpfter Elemente über die API ergänzt: 1
+- Dauer: 7.7 s
 
 ## bauwerke_hoehe
 - Basis: 305 Elemente
+- Namen über die Wikidata-API ergänzt: 0
 - mit deutschem Namen: 293
 - hoehe (P2048): 264
 - coord (P625): 292
 - land (P17): 293
 - ort (P131): 293
-- Dauer: 59.4 s
+- Namen verknüpfter Elemente über die API ergänzt: 19
+- Dauer: 5.9 s
 
 ## sehenswuerdigkeiten
 - Basis: 652 Elemente
-- mit deutschem Namen: 644
-- coord (P625): 641
-- land (P17): 643
-- Dauer: 75.1 s
+- Namen über die Wikidata-API ergänzt: 0
+- mit deutschem Namen: 648
+- coord (P625): 645
+- land (P17): 647
+- Namen verknüpfter Elemente über die API ergänzt: 5
+- Dauer: 28.6 s
 
 ## stadien
 - Basis: 233 Elemente
+- Namen über die Wikidata-API ergänzt: 0
 - mit deutschem Namen: 232
 - kapazitaet (P1083): 231
 - land (P17): 232
 - coord (P625): 232
-- Dauer: 4.5 s
+- Dauer: 3.1 s
 
 ## filme
 - Basis: 387 Elemente
-- mit deutschem Namen: 293
-- datum (P577): 293
-- regie (P57): 293
-- Dauer: 87.2 s
+- mit deutschem Namen: 387
+- datum (P577): 387
+- regie (P57): 387
+- Namen verknüpfter Elemente über die API ergänzt: 3
+- Dauer: 10.0 s
 
 ## buecher
 - Basis: 338 Elemente
-- mit deutschem Namen: 335
-- autor (P50): 303
-- datum (P577): 249
-- entstehung (P571): 167
-- Dauer: 61.1 s
+- Namen über die Wikidata-API ergänzt: 0
+- mit deutschem Namen: 337
+- autor (P50): 305
+- datum (P577): 251
+- entstehung (P571): 168
+- Dauer: 21.3 s
 
 ## gemaelde
-- Basis: 65 Elemente
-- mit deutschem Namen: 65
-- maler (P170): 65
-- entstehung (P571): 65
-- Dauer: 80.5 s
+- Basis: 178 Elemente
+- mit deutschem Namen: 178
+- maler (P170): 176
+- entstehung (P571): 178
+- Namen verknüpfter Elemente über die API ergänzt: 1
+- Dauer: 25.4 s
 
 ## opern
-- Basis: 0 Elemente
-- mit deutschem Namen: 0
-- komponist (P86): 0
-- urauffuehrung (P1191): 0
-- Dauer: 0.2 s
+- Basis: 107 Elemente
+- mit deutschem Namen: 107
+- komponist (P86): 107
+- urauffuehrung (P1191): 107
+- Dauer: 1.6 s
 
 ## alben
-- Basis: 64 Elemente
-- mit deutschem Namen: 64
-- interpret (P175): 64
-- datum (P577): 64
-- Dauer: 77.8 s
+- Basis: 412 Elemente
+- mit deutschem Namen: 412
+- interpret (P175): 412
+- datum (P577): 412
+- Namen verknüpfter Elemente über die API ergänzt: 2
+- Dauer: 5.4 s
 
 ## songs
-- Basis: 20 Elemente
-- mit deutschem Namen: 20
-- interpret (P175): 19
-- datum (P577): 19
-- Dauer: 23.3 s
+- Basis: 263 Elemente
+- mit deutschem Namen: 263
+- interpret (P175): 260
+- datum (P577): 261
+- Dauer: 5.6 s
 
 ## bands
 - Basis: 193 Elemente
-- mit deutschem Namen: 190
-- gruendung (P571): 188
-- herkunft (P495): 190
-- Dauer: 191.2 s
+- mit deutschem Namen: 193
+- gruendung (P571): 191
+- herkunft (P495): 193
+- Dauer: 3.8 s
 
 ## personen
 - Basis: 1220 Elemente
-- mit deutschem Namen: 1147
-- geburt (P569): 1145
-- tod (P570): 972
-- Dauer: 488.2 s
+- mit deutschem Namen: 1220
+- geburt (P569): 1218
+- tod (P570): 1022
+- Dauer: 55.5 s
 
 ## unternehmen
 - Basis: 180 Elemente
-- mit deutschem Namen: 160
-- gruendung (P571): 158
-- land (P17): 160
-- sitz (P159): 158
-- Dauer: 92.6 s
+- mit deutschem Namen: 180
+- gruendung (P571): 178
+- land (P17): 180
+- sitz (P159): 178
+- Namen verknüpfter Elemente über die API ergänzt: 12
+- Dauer: 18.7 s
 
 ## elemente
 - Basis: 174 Elemente
 - mit deutschem Namen: 174
 - ordnungszahl (P1086): 174
 - symbol (P246): 174
-- Dauer: 31.2 s
+- Dauer: 4.4 s
 
 ## eu_mitglieder
-- Basis: 25 Elemente
-- mit deutschem Namen: 25
-- Dauer: 27.6 s
+- Basis: 26 Elemente
+- mit deutschem Namen: 26
+- Dauer: 3.3 s
 
 ## nato_mitglieder
 - Basis: 31 Elemente
 - mit deutschem Namen: 31
-- Dauer: 23.2 s
+- Dauer: 3.5 s
 
 ## bundeskanzler
 - Basis: 11 Elemente
 - mit deutschem Namen: 11
-- Dauer: 3.4 s
+- Dauer: 0.7 s
 
 ## bundespraesidenten
 - Basis: 12 Elemente
-- mit deutschem Namen: 11
-- Dauer: 0.5 s
+- mit deutschem Namen: 12
+- Dauer: 0.6 s
 
 ## us_praesidenten
-- Basis: 63 Elemente
-- mit deutschem Namen: 50
-- Dauer: 5.1 s
+- Basis: 45 Elemente
+- mit deutschem Namen: 45
+- Dauer: 1.8 s
 
 ## nationalparks_de
-- Basis: 1 Elemente
-- mit deutschem Namen: 1
-- Dauer: 4.4 s
+- Basis: 17 Elemente
+- mit deutschem Namen: 17
+- Dauer: 0.7 s
 
-Abfragen insgesamt: 239, fehlgeschlagene Datensätze: 3
+Abfragen insgesamt: 330, fehlgeschlagene Datensätze: 0
