@@ -88,7 +88,7 @@ Orte: 4624 (Städte 3110, Berge 646, Bauwerke 868)
 - Liste **bundeslaender**: 16 (erwartet 16)
 - Liste **landeshauptstaedte**: 16 (erwartet 16)
 - Liste **us-staaten**: 50 (erwartet 50)
-- Liste **kantone**: 27 (erwartet 26)
+- Liste **kantone**: 26 (erwartet 26)
 - Liste **at-bundeslaender**: 9 (erwartet 9)
 - Liste **eu**: 27 (erwartet 27)
 - Liste **nato**: 32 (erwartet 32)
@@ -106,10 +106,10 @@ Orte: 4624 (Städte 3110, Berge 646, Bauwerke 868)
 - Liste **kanzler**: 11
 - Liste **bundespraesidenten**: 12
 - Liste **us-praesidenten**: 45
-- Liste **nationalparks-de**: 17 (erwartet 16)
+- Liste **nationalparks-de**: 16 (erwartet 16)
 - Liste **fussball-weltmeister**: 8 (erwartet 8)
 - Liste **olympia-staedte**: 19
-- Liste **pokemon-gen1**: 154 (erwartet 151)
+- Liste **pokemon-gen1**: 151 (erwartet 151)
 - Liste **nintendo-konsolen**: 30
 - Liste **eu-sprachen**: 24 (erwartet 24)
 

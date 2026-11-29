@@ -99,7 +99,8 @@ export class Sortieren extends TurnMatch {
     const reveal = this.phase !== 'play';
     const pub = (id) => {
       const it = this.byId[id];
-      const shown = reveal || this.list.includes(id);
+      // Werte erst am Ende der Runde zeigen (falsch einsortiert oder alles richtig)
+      const shown = reveal;
       return { id, label: it.label, hint: it.hint, valueText: shown ? it.valueText : null };
     };
     return {

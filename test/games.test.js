@@ -109,6 +109,14 @@ test('Schätzen: näher dran gewinnt, Ziel 2', opts, () => {
   assert.equal(m.phase, 'finished');
 });
 
+test('Wer weiß mehr: Listen haben genau die erwartete Anzahl', opts, () => {
+  const expected = { 'pokemon-gen1': 151, bundeslaender: 16, kantone: 26, eu: 27, 'nationalparks-de': 16, 'us-staaten': 50 };
+  for (const [id, n] of Object.entries(expected)) {
+    const list = DATA.lists.lists.find((l) => l.id === id);
+    if (list) assert.equal(list.items.length, n, id);
+  }
+});
+
 test('Sortieren: falsche Position verliert die Runde', opts, () => {
   const m = makeMatch('sortieren');
   const starter = m.turn;
@@ -120,13 +128,18 @@ test('Sortieren: falsche Position verliert die Runde', opts, () => {
   assert.equal(m.scores[1 - starter], 1);
 });
 
-test('Sortieren: alles richtig = Unentschieden', opts, () => {
+test('Sortieren: alles richtig = Unentschieden, Werte erst am Ende sichtbar', opts, () => {
   const m = makeMatch('sortieren');
   let guard = 0;
   while (m.phase === 'play' && guard++ < 20) {
+    for (const who of [0, 1]) {
+      const v = m.view(who);
+      assert.ok([...v.list, ...v.pool].every((it) => it.valueText == null), 'keine Werte während des Spiels');
+    }
     const id = m.pool[0];
     m.action(m.turn, { type: 'place', id, position: m.correctPosition(id) });
   }
+  assert.ok(m.view(0).list.every((it) => it.valueText != null), 'am Ende alle Werte sichtbar');
   assert.equal(m.phase, 'reveal');
   assert.deepEqual(m.scores, [0, 0]);
 });

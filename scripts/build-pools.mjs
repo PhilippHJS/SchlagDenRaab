@@ -542,9 +542,15 @@ yearCat('musiker-geburt', 'Musiker', 'musiker', 'geburt', 'unique', {
   sortieren: { subject: 'diese Musiker', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
   vergleich: personMore,
 }, null, 250, 1880, { filter: (r) => !hasJob(r, POLITICIAN) });
-const pokemon = entries('pokemon')
+// Regionalformen (Alola-Raichu …) teilen sich die Nummer mit dem Original – nur ein Pokémon je Nummer.
+const pokemonByNr = new Map();
+for (const p of entries('pokemon')
   .map((p) => ({ ...p, nr: [...new Set((p.props.nummer ?? []).map((n) => parseInt(n, 10)).filter(Number.isFinite))] }))
-  .filter((p) => p.nr.length === 1);
+  .filter((p) => p.nr.length === 1 && !/^(Alola|Galar|Hisui|Paldea)-/i.test(p.label))) {
+  const prev = pokemonByNr.get(p.nr[0]);
+  if (!prev || p.sl > prev.sl) pokemonByNr.set(p.nr[0], p);
+}
+const pokemon = [...pokemonByNr.values()];
 addCategory(
   {
     id: 'pokedex', title: 'Pokémon', unit: '', kind: 'number', minAbsGap: 1, limit: 250, weight: 0.6,
@@ -848,7 +854,7 @@ addList(
   16,
 );
 addList({ id: 'us-staaten', title: 'US-Bundesstaaten', prompt: 'Nennt Bundesstaaten der USA!' }, entries('us_staaten').map((b) => withAliases(b)), 50);
-addList({ id: 'kantone', title: 'Schweizer Kantone', prompt: 'Nennt Kantone der Schweiz!' }, entries('kantone').map((b) => withAliases(b, stripPrefix(b.label, /^Kanton /))), 26);
+addList({ id: 'kantone', title: 'Schweizer Kantone', prompt: 'Nennt Kantone der Schweiz!' }, entries('kantone').filter((b) => b.label !== 'Unterwalden').map((b) => withAliases(b, stripPrefix(b.label, /^Kanton /))), 26);
 addList({ id: 'at-bundeslaender', title: 'Österreichische Bundesländer', prompt: 'Nennt österreichische Bundesländer!' }, entries('at_bundeslaender').map((b) => withAliases(b)), 9);
 const KINGDOM = { Q756617: 'Q35', Q29999: 'Q55' }; // Königreich Dänemark/Niederlande -> Land
 const members = (name) => {
@@ -887,7 +893,8 @@ addList({ id: 'grossstaedte-de', title: 'Deutsche Großstädte', prompt: 'Nennt 
 addList({ id: 'kanzler', title: 'Bundeskanzler', prompt: 'Nennt Bundeskanzler der Bundesrepublik Deutschland!' }, entries('bundeskanzler').map((p) => withAliases(p, surnames(p.label))));
 addList({ id: 'bundespraesidenten', title: 'Bundespräsidenten', prompt: 'Nennt Bundespräsidenten der Bundesrepublik Deutschland!' }, entries('bundespraesidenten').map((p) => withAliases(p, surnames(p.label))));
 addList({ id: 'us-praesidenten', title: 'US-Präsidenten', prompt: 'Nennt Präsidenten der Vereinigten Staaten!' }, entries('us_praesidenten').map((p) => withAliases(p, surnames(p.label))));
-addList({ id: 'nationalparks-de', title: 'Nationalparks in Deutschland', prompt: 'Nennt Nationalparks in Deutschland!' }, entries('nationalparks_de').map((p) => withAliases(p, stripPrefix(p.label, /^Nationalpark /))), 16);
+addList({ id: 'nationalparks-de', title: 'Nationalparks in Deutschland', prompt: 'Nennt Nationalparks in Deutschland!' }, // Elbtalaue war nur 1998/99 kurz Nationalpark (gerichtlich aufgehoben)
+  entries('nationalparks_de').filter((p) => p.label !== 'Nationalpark Elbtalaue').map((p) => withAliases(p, stripPrefix(p.label, /^Nationalpark /))), 16);
 
 
 // ---------- Neue Themen: Listen
