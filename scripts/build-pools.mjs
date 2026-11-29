@@ -447,11 +447,13 @@ addCategory(
 
 
 // ---------- Sport
+// Litauische Vereine haben durch Bot-Artikel viele Sitelinks, sind aber kaum bekannt.
+const knownClub = (r) => !(r.props.land ?? []).some((l) => l.id === 'Q37');
 yearCat('verein-gruendung', 'Fußballvereine', 'fussballvereine', 'gruendung', 'unique', {
   schaetzen: 'In welchem Jahr wurde dieser Verein gegründet?',
   sortieren: { subject: 'diese Vereine', criterion: 'nach ihrem Gründungsjahr', asc: 'vom ältesten zum jüngsten', desc: 'vom jüngsten zum ältesten' },
   vergleich: { more: '{a} wurde später gegründet als {b}.', less: '{a} wurde früher gegründet als {b}.' },
-}, (r) => countryHint(r.props.land, 1), 200, 1850);
+}, (r) => countryHint(r.props.land, 1), 200, 1850, { filter: knownClub });
 
 // Berufe, die bei Sport-/Pop-Personen auf eine Fehlzuordnung hindeuten (z. B. Politiker mit Hobby)
 const hasJob = (r, ids) => (r.props.beruf ?? []).some((b) => ids.includes(b.id));
@@ -467,8 +469,23 @@ yearCat('fussballer-geburt', 'Fußballer', 'fussballspieler', 'geburt', 'unique'
 // Nur Personen, deren Beruf ein Sport ist (P641 haben auch Politiker mit Hobby, Schauspieler …).
 const ATHLETE = /(spieler|sportler|athlet|fahrer|boxer|läufer|schwimmer|ringer|turner|golfer|großmeister|kämpfer|reiter|springer)/i;
 const NOT_ATHLETE_LABEL = /(schau|darsteller|kommentator|funktionär|trainer|manager)/i;
+// Personen, die zwar einen Sportberuf eingetragen haben, aber für etwas anderes bekannt sind.
+const NOT_KNOWN_AS_ATHLETE = new Set([
+  'George H. W. Bush', 'Gerald Ford', 'Vladimir Nabokov', 'Haruki Murakami', 'John Wayne', 'Georg VI.', 'Buzz Aldrin',
+  'Dwayne Johnson', 'Chuck Norris', 'George C. Marshall', 'Michael Clarke Duncan', 'Marcel Duchamp', 'George S. Patton',
+  'Michael Crichton', 'Dean Martin', 'Edi Rama', 'Bob Hope', 'Lester Pearson', 'Marcus cheung curry ll', 'Aleister Crowley',
+  'Will Ferrell', 'Urho Kekkonen', 'Kurt Russell', 'Burt Reynolds', 'Bud Spencer', 'Sunita Lyn Williams', 'Nick Nolte',
+  'Gustav V.', 'Mickey Rourke', 'Andrew Bonar Law', 'Mahershala Ali', 'Joseph Campbell', 'Nicholas Sparks', 'Stephen Crane',
+  'Jüri Ratas', 'Terry Crews', 'O. J. Simpson', 'Billy Crystal', 'Ed O’Neill', 'Jack Palance', 'Joschka Fischer',
+  'Demis Hassabis', 'James Naismith', 'Pete Hegseth', 'Philip Noel-Baker', 'Cory Booker', 'Paul-Henri Spaak',
+  'Pompeu Fabra i Poch', 'Tom Selleck', 'Roy Scheider', 'Paul Robeson', 'Mark Harmon', 'Sakis Rouvas', 'Roland Garros',
+  'J. Cole', 'Edward Higgins White', 'Konstantinos Stefanopoulos', 'Richard Dean Anderson', 'Charles M. Schulz', 'Redfoo',
+  'Victor McLaglen', 'Timothy Olyphant', 'Katherine Langford', 'Viktor Dyk', 'Margherita Hack', 'John Turner',
+  'Vytautas Landsbergis', 'Mario Cuomo', 'Thomas Kretschmann', 'Heinrich Harrer', 'Henry Thomas Buckle', 'Carl Weathers',
+  'George Wallace', 'Magdalena Abakanowicz', 'Kathryn Newton', 'Carmen Kass', 'George Floyd', 'Glenn Jacobs',
+]);
 const isAthlete = (r) => (r.props.beruf ?? []).some((b) => b.label && ATHLETE.test(b.label) && !NOT_ATHLETE_LABEL.test(b.label))
-  && !hasJob(r, POLITICIAN) && !(r.props.sport ?? []).some((s) => s.id === 'Q2736');
+  && !NOT_KNOWN_AS_ATHLETE.has(r.label) && !(r.props.sport ?? []).some((s) => s.id === 'Q2736');
 yearCat('sportler-geburt', 'Sportler', 'sportler', 'geburt', 'unique', {
   schaetzen: 'In welchem Jahr wurde diese Person geboren?',
   sortieren: { subject: 'diese Sportler', criterion: 'nach ihrem Alter', ...PERSON_YEARS },
@@ -542,13 +559,20 @@ addCategory(
 yearCat('ereignis-jahr', 'Geschichte', 'ereignisse', ['start', 'datum'], 'min', {
   schaetzen: 'In welchem Jahr begann das?',
   sortieren: { subject: 'diese Ereignisse', criterion: 'chronologisch', asc: 'vom frühesten zum spätesten', desc: 'vom spätesten zum frühesten' },
-  vergleich: { more: '{a} begann später als {b}.', less: '{a} begann früher als {b}.' },
+  vergleich: { more: '„{a}“ begann später als „{b}“.', less: '„{a}“ begann früher als „{b}“.' },
 }, null, 250, -1000, { maxYear: 1999 });
+// Sternbilder (benannt von Lacaille, Plancius …) und Elemente (eigene Kategorie) sind keine Erfindungen;
+// „Teleskop 1751“ wäre als Erfindungsjahr sogar falsch.
+const CONSTELLATION_NAMERS = /Lacaille|Plancius|Hevelius|Molyneux|Keyser|Houtman|Bayer|Royer/;
+const NOT_INVENTION = new Set(['Europa', 'Hammurapi I.', 'Kakaobaum', 'Drossel', 'Panama Papers', 'Selektion', 'Verbrennungsmotor']);
+const elementIds = new Set(entries('elemente').map((e) => e.id));
+const goodInvention = (r) => !r.props.coord?.length && !stateById[r.id] && !elementIds.has(r.id) && !NOT_INVENTION.has(r.label)
+  && named(r.props.erfinder).length <= 3 && !named(r.props.erfinder).some((e) => CONSTELLATION_NAMERS.test(e.label));
 yearCat('erfindung-jahr', 'Erfindungen & Entdeckungen', 'erfindungen', 'jahr', 'min', {
   schaetzen: 'In welchem Jahr wurde das erfunden bzw. entdeckt?',
   sortieren: { subject: 'diese Erfindungen und Entdeckungen', criterion: 'chronologisch', asc: 'von der frühesten zur spätesten', desc: 'von der spätesten zur frühesten' },
-  vergleich: { more: '{a} wurde später erfunden bzw. entdeckt als {b}.', less: '{a} wurde früher erfunden bzw. entdeckt als {b}.' },
-}, (r) => firstLabel(r.props.erfinder), 250, 1000, { filter: (r) => !r.props.coord?.length && !stateById[r.id] });
+  vergleich: { more: '„{a}“ wurde später erfunden bzw. entdeckt als „{b}“.', less: '„{a}“ wurde früher erfunden bzw. entdeckt als „{b}“.' },
+}, (r) => firstLabel(r.props.erfinder), 250, 1000, { filter: goodInvention });
 yearCat('element-entdeckung', 'Chemische Elemente', 'elemente', 'entdeckung', 'min', {
   schaetzen: 'In welchem Jahr wurde dieses Element entdeckt?',
   sortieren: { subject: 'diese Elemente', criterion: 'nach ihrer Entdeckung', asc: 'vom frühesten zum spätesten', desc: 'vom spätesten zum frühesten' },
@@ -711,9 +735,9 @@ const countryRel = (cfg, dsName, prop, limit, filter) =>
       return { l: { id: r.id, label: r.label }, r: ids.map(countryEnt), sl: r.sl };
     }),
   );
-countryRel({ id: 'bauwerk-land', title: 'Bauwerke', leftTitle: 'Bauwerk', rightTitle: 'Land', prompt: 'Ordnet jedes Bauwerk dem Land zu, in dem es steht.', stimmt: '{l} steht in {r.dat}.' }, 'sehenswuerdigkeiten', 'land', 250, suitable);
+countryRel({ id: 'bauwerk-land', title: 'Bauwerke', leftTitle: 'Bauwerk', rightTitle: 'Land', prompt: 'Ordnet jedes Bauwerk dem Land zu, in dem es steht.', stimmt: '{l} steht in {r.dat}.' }, 'sehenswuerdigkeiten', 'land', 250, (r) => suitable(r) && !named(r.props.land).some((l) => ['Q219060', 'Q801'].includes(l.id)));
 countryRel({ id: 'unternehmen-land', title: 'Unternehmen', leftTitle: 'Unternehmen', rightTitle: 'Land', prompt: 'Ordnet jedes Unternehmen seinem Heimatland zu.', stimmt: '{l} ist ein Unternehmen aus {r.dat}.' }, 'unternehmen', 'land', 200);
-countryRel({ id: 'band-land', title: 'Bands', leftTitle: 'Band', rightTitle: 'Herkunft', prompt: 'Ordnet jede Band ihrem Herkunftsland zu.', stimmt: '{l} kommt aus {r.dat}.' }, 'bands', 'herkunft', 200);
+countryRel({ id: 'band-land', title: 'Bands', leftTitle: 'Band', rightTitle: 'Herkunft', prompt: 'Ordnet jede Band ihrem Herkunftsland zu.', stimmt: 'Die Band {l} kommt aus {r.dat}.' }, 'bands', 'herkunft', 200);
 
 
 // ---------- Neue Themen: Zuordnungen
@@ -722,10 +746,21 @@ const countryRelFrom = (cfg, list, getIds) =>
     const ids = [...new Set(getIds(r))].filter((id) => stateById[id]);
     return { l: { id: r.id, label: r.label }, r: ids.map(countryEnt), sl: r.sl };
   }));
-entityRel({ id: 'verein-stadion', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Stadion', prompt: 'Ordnet jedem Verein sein Heimstadion zu.', stimmt: 'Das Heimstadion von {l} ist {r}.' }, 'fussballvereine', 'stadion', 200);
-countryRel({ id: 'verein-land', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Land', prompt: 'Ordnet jeden Verein seinem Land zu.', stimmt: '{l} kommt aus {r.dat}.' }, 'fussballvereine', 'land', 200);
-countryRel({ id: 'fussballer-land', title: 'Fußballer', leftTitle: 'Fußballer', rightTitle: 'Nationalmannschaft', prompt: 'Ordnet jeden Fußballer seiner Nationalmannschaft zu.', stimmt: '{l} spielt bzw. spielte für {r.dat}.', single: true }, 'fussballspieler', 'land', 200, (r) => !hasJob(r, NOT_ATHLETE));
-entityRel({ id: 'sportler-sportart', title: 'Sportler', leftTitle: 'Sportler', rightTitle: 'Sportart', prompt: 'Ordnet jedem Sportler seine Sportart zu.', stimmt: 'Die Sportart von {l} ist {r}.', single: true }, 'sportler', 'sport', 250, isAthlete);
+entityRel({ id: 'verein-stadion', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Stadion', prompt: 'Ordnet jedem Verein sein Heimstadion zu.', stimmt: 'Das Heimstadion von {l} ist {r}.' }, 'fussballvereine', 'stadion', 200, knownClub);
+countryRel({ id: 'verein-land', title: 'Fußballvereine', leftTitle: 'Verein', rightTitle: 'Land', prompt: 'Ordnet jeden Verein seinem Land zu.', stimmt: '{l} kommt aus {r.dat}.' }, 'fussballvereine', 'land', 200, knownClub);
+countryRel({ id: 'fussballer-land', title: 'Fußballer', leftTitle: 'Fußballer', rightTitle: 'Nationalmannschaft', prompt: 'Ordnet jeden Fußballer seiner Nationalmannschaft zu.', stimmt: '{l} spielt bzw. spielte in der Nationalmannschaft von {r.dat}.', single: true }, 'fussballspieler', 'land', 200, (r) => !hasJob(r, NOT_ATHLETE));
+// Hauptsportart = die eine Sportart aus der Abfrageliste (Formel 1 statt „Automobilsport/Kartsport“),
+// je Sportart höchstens 22 Personen, damit Zuordnen genug verschiedene Sportarten hat.
+{
+  const MAIN_SPORTS = new Set(['Q847', 'Q1968', 'Q5372', 'Q32112', 'Q542', 'Q31920', 'Q53121', 'Q5377', 'Q41466', 'Q718', 'Q5369', 'Q41323', 'Q8418']);
+  const perSport = {};
+  const pairs = entries('sportler').filter(isAthlete).sort((a, b) => b.sl - a.sl).map((r) => {
+    const main = named(r.props.sport).filter((x) => MAIN_SPORTS.has(x.id));
+    if (main.length !== 1 || (perSport[main[0].id] = (perSport[main[0].id] ?? 0) + 1) > 22) return null;
+    return { l: { id: r.id, label: r.label }, r: [ent(main[0])], sl: r.sl };
+  }).filter(Boolean);
+  addRelation({ id: 'sportler-sportart', title: 'Sportler', leftTitle: 'Sportler', rightTitle: 'Sportart', prompt: 'Ordnet jedem Sportler seine Sportart zu.', stimmt: 'Die Sportart von {l} ist {r}.', single: true, limit: 300 }, pairs);
+}
 addRelation(
   { id: 'wm-gastgeber', title: 'Fußball-WM', leftTitle: 'Turnier', rightTitle: 'Gastgeber', prompt: 'Ordnet jeder Fußball-WM ihr Gastgeberland zu.', stimmt: 'Die {l} fand in {r.dat} statt.' },
   wmEditions.map((w) => ({ l: { id: w.id, label: `Fußball-WM ${w.year}` }, r: w.hosts.map(countryEnt), sl: w.sl })),
@@ -742,7 +777,7 @@ addRelation(
   entries('konsolen').map((k) => ({ l: { id: k.id, label: k.label }, r: named(k.props.hersteller).filter((h) => !CONTRACT.test(h.label)).map(ent), sl: k.sl })),
 );
 entityRel({ id: 'serie-sender', title: 'Fernsehserien', leftTitle: 'Serie', rightTitle: 'Sender', prompt: 'Ordnet jeder Serie ihren Sender bzw. Streamingdienst zu.', stimmt: '„{l}“ lief bei {r}.', single: true }, 'serien', 'sender', 200);
-entityRel({ id: 'erfindung-erfinder', title: 'Erfindungen & Entdeckungen', leftTitle: 'Erfindung/Entdeckung', rightTitle: 'Erfinder/Entdecker', prompt: 'Ordnet jeder Erfindung oder Entdeckung ihren Urheber zu.', stimmt: '{l} wurde von {r} erfunden bzw. entdeckt.', single: true }, 'erfindungen', 'erfinder', 250, (r) => !r.props.coord?.length && !stateById[r.id]);
+entityRel({ id: 'erfindung-erfinder', title: 'Erfindungen & Entdeckungen', leftTitle: 'Erfindung/Entdeckung', rightTitle: 'Erfinder/Entdecker', prompt: 'Ordnet jeder Erfindung oder Entdeckung ihren Urheber zu.', stimmt: '„{l}“ wurde von {r} erfunden bzw. entdeckt.', single: true }, 'erfindungen', 'erfinder', 250, goodInvention);
 addRelation(
   { id: 'tier-taxon', title: 'Tiere & Pflanzen', leftTitle: 'Art', rightTitle: 'Wissenschaftlicher Name', prompt: 'Ordnet jeder Art ihren wissenschaftlichen Namen zu.', stimmt: 'Der wissenschaftliche Name von {l} ist „{r}“.', limit: 200 },
   entries('tiere').map((t) => ({ l: { id: t.id, label: t.label }, r: (t.props.taxon ?? []).slice(0, 1).map(str), sl: t.sl })),
