@@ -21,8 +21,8 @@ Bundesländer: 16
 - Fakten **band-gruendung**: 184 (z. B. The Beatles=1960, Carpenters=1969, Queen=1970)
 - Fakten **unternehmen-gruendung**: 153 (z. B. Google=1998, Apple Inc.=1976, Microsoft=1975)
 - Fakten **album-jahr**: 200 (z. B. Sgt. Pepper’s Lonely Hearts Club Band=1967, Abbey Road=1969, Thriller=1982)
-- Fakten **song-jahr**: 200 (z. B. Gangnam Style=2012, Bad Romance=2009, Alejandro=2010)
-- Fakten **oper-urauffuehrung**: 106 (z. B. Carmen=1875, Die Zauberflöte=1791, Madama Butterfly=1904)
+- Fakten **song-jahr**: 200 (z. B. Gangnam Style=2012, Bad Romance=2009, I Wanna Go=2011)
+- Fakten **oper-urauffuehrung**: 106 (z. B. Carmen=1875, Die Zauberflöte=1791, La traviata=1853)
 - Fakten **gemaelde-jahr**: 131 (z. B. Sternennacht=1889, Das Mädchen mit dem Perlenohrring=1665, Guernica=1937)
 Chemische Elemente: 118
 - Fakten **element-ordnungszahl**: 118 (z. B. Gold=79, Eisen=26, Silber=47)
