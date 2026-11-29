@@ -1,14 +1,14 @@
-# Wikidata-Abruf 2026-11-29T17:01:13.973Z
+# Wikidata-Abruf 2026-11-29T17:26:03.155Z
 
 Nur: sportler
 
 ## sportler
-- Basis: 218 Elemente
-- mit deutschem Namen: 218
-- sport (P641): 218
-- geburt (P569): 218
-- beruf (P106): 218
-- Namen verknüpfter Elemente über die API ergänzt: 9
-- Dauer: 108.9 s
+- Basis: 552 Elemente
+- mit deutschem Namen: 552
+- sport (P641): 552
+- geburt (P569): 552
+- beruf (P106): 552
+- Namen verknüpfter Elemente über die API ergänzt: 18
+- Dauer: 175.0 s
 
-Abfragen insgesamt: 19, fehlgeschlagene Datensätze: 0
+Abfragen insgesamt: 26, fehlgeschlagene Datensätze: 0
