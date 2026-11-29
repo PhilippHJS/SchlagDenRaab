@@ -92,26 +92,6 @@ export const LOGIC_SCHAETZEN = [
   },
 ];
 
-// ------------------------------------------------------------------ Sortieren
-export const LOGIC_SORTIEREN = [
-  {
-    id: 'logik-rechnungen',
-    theme: 'logik',
-    weight: 2,
-    make(n) {
-      const items = [];
-      const values = new Set();
-      for (let t = 0; t < 200 && items.length < n; t++) {
-        const e = expression(1);
-        if (values.has(e.value) || items.some((it) => it.label === e.text)) continue;
-        values.add(e.value);
-        items.push({ id: `e${items.length}:${e.text}`, label: e.text, value: e.value, valueText: fmt(e.value) });
-      }
-      return { category: 'Rechnen', subjectText: 'diese Rechnungen', criterion: 'nach ihrem Ergebnis', asc: 'vom kleinsten zum größten', desc: 'vom größten zum kleinsten', items };
-    },
-  },
-];
-
 // ------------------------------------------------------------------ Stimmt's?
 const STATEMENTS = [
   () => {

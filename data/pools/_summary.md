@@ -1,7 +1,9 @@
 # Datenpools (2026-11-29)
 
 Staaten: 198
-- Fakten **berg-hoehe**: 250 (z. B. Mount Everest=8848.86, Fuji=3777.24, Vesuv=1281)
+- ⚠️ Rohdaten fehlen: berge_bekannt
+- ⚠️ Rohdaten fehlen: bauwerke_bekannt
+- Fakten **berg-hoehe**: 68 (z. B. Mount Everest=8848.86, Fuji=3777.24, Vesuv=1281)
 - Fakten **land-einwohner**: 160 (z. B. Türkei=85372377, Frankreich=68605616, Vereinigte Staaten=340110988)
 - Fakten **land-flaeche**: 160 (z. B. Türkei=783562, Frankreich=643801, Vereinigte Staaten=9833517)
 Städte gesamt: 3110 (davon Deutschland: 666)
@@ -13,7 +15,7 @@ Bundesländer: 16
 - Fakten **fluss-laenge**: 200 (z. B. Nil=6650, Amazonas=6400, Donau=2850)
 - Fakten **see-flaeche**: 150 (z. B. Kaspisches Meer=386400, Baikalsee=31722, Victoriasee=68100)
 - Fakten **insel-flaeche**: 150 (z. B. Guam=544, Réunion=2512, Großbritannien=228938)
-- Fakten **bauwerk-hoehe**: 150 (z. B. Burj Khalifa=828, Empire State Building=457, Sears-Tower=442)
+- Fakten **bauwerk-hoehe**: 31 (z. B. Burj Khalifa=828, Empire State Building=457, Sears-Tower=442)
 - Fakten **stadion-plaetze**: 120 (z. B. Kolosseum=65000, Maracanã=78838, Bernabéu=83186)
 - Fakten **film-jahr**: 300 (z. B. Titanic=1997, Forrest Gump=1994, Der Pate=1972)
 - Fakten **buch-jahr**: 236 (z. B. Der kleine Prinz=1943, Der Herr der Ringe=1954, Don Quijote=1605)
@@ -46,7 +48,7 @@ Fußball-WMs: 26
 - ⚠️ Kategorie tier-gewicht zu klein (14) – ausgelassen
 - Entfernungen **entfernung-welt**: 120 Städte
 - Entfernungen **entfernung-de**: 60 Städte
-Orte: 4624 (Städte 3110, Berge 646, Bauwerke 868)
+Orte: 3813 (Städte 3110, Berge 67, Bauwerke 636)
 - Zuordnung **land-hauptstadt**: 150 (z. B. Türkei → Ankara; Frankreich → Paris)
 - Zuordnung **bundesland-hauptstadt**: 14 (z. B. Bayern → München; Baden-Württemberg → Stuttgart)
 - Zuordnung **usstaat-hauptstadt**: 50 (z. B. Kalifornien → Sacramento; Hawaii → Honolulu)
@@ -57,7 +59,7 @@ Orte: 4624 (Städte 3110, Berge 646, Bauwerke 868)
 - Zuordnung **oper-komponist**: 106 (z. B. Carmen → Georges Bizet; Die Zauberflöte → Wolfgang Amadeus Mozart)
 - Zuordnung **album-interpret**: 200 (z. B. Sgt. Pepper’s Lonely Hearts Club Band → The Beatles; Abbey Road → The Beatles)
 - Zuordnung **song-interpret**: 200 (z. B. Gangnam Style → Psy; Bad Romance → Lady Gaga)
-- Zuordnung **berg-gebirge**: 200 (z. B. Mount Everest → Mahalangur Himal; Mont Blanc → Mont-Blanc-Gruppe)
+- Zuordnung **berg-gebirge**: 50 (z. B. Mount Everest → Mahalangur Himal; Mont Blanc → Mont-Blanc-Gruppe)
 - Zuordnung **fluss-muendung**: 200 (z. B. Nil → Mittelmeer; Amazonas → Atlantischer Ozean)
 - Zuordnung **land-kfz**: 130 (z. B. Türkei → TR; Frankreich → F)
 - Zuordnung **land-tld**: 130 (z. B. Türkei → .tr; Frankreich → .fr)
@@ -113,4 +115,4 @@ Orte: 4624 (Städte 3110, Berge 646, Bauwerke 868)
 - Liste **nintendo-konsolen**: 30
 - Liste **eu-sprachen**: 24 (erwartet 24)
 
-Fakten-Kategorien: 39, Zuordnungen: 38, Listen: 27, Orte: 4624
+Fakten-Kategorien: 39, Zuordnungen: 38, Listen: 27, Orte: 3813

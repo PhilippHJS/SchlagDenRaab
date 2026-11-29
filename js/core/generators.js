@@ -4,7 +4,7 @@ import { DATA } from './data.js';
 import { MAPS, haversineKm, inBounds } from '../shared/maps.js';
 import { formatValue, formatNumber } from '../shared/format.js';
 import { THEME_IDS } from '../shared/themes.js';
-import { LOGIC_SCHAETZEN, LOGIC_SORTIEREN, LOGIC_STIMMTS, LOGIC_ZUORDNEN, LOGIC_LISTS, STATIC_LISTS } from './logic.js';
+import { LOGIC_SCHAETZEN, LOGIC_STIMMTS, LOGIC_ZUORDNEN, LOGIC_LISTS, STATIC_LISTS } from './logic.js';
 
 export const rnd = (n) => Math.floor(Math.random() * n);
 export const pick = (arr) => arr[rnd(arr.length)];
@@ -44,7 +44,7 @@ export function themesFor(gameId) {
   const facts = DATA.facts.categories;
   const lists = {
     schaetzen: [...facts.filter((c) => c.schaetzen), ...LOGIC_SCHAETZEN],
-    sortieren: [...facts.filter((c) => c.sortieren), ...LOGIC_SORTIEREN],
+    sortieren: facts.filter((c) => c.sortieren),
     zuordnen: [...DATA.pairs.relations, ...LOGIC_ZUORDNEN],
     stimmts: [...facts.filter((c) => c.vergleich), ...DATA.pairs.relations.filter((r) => r.stimmt), LOGIC_STIMMTS, { theme: 'geo' }],
     werweissmehr: [...DATA.lists.lists, ...LOGIC_LISTS, ...STATIC_LISTS],
@@ -134,7 +134,7 @@ export function schaetzenQuestion(used, { themes } = {}) {
 
 // ---------------------------------------------------------------- Sortieren
 export function sortierenQuestion(used, { themes } = {}) {
-  const cats = [...DATA.facts.categories.filter((c) => c.sortieren && (c.items?.length >= 14 || c.cities?.length >= 10)), ...LOGIC_SORTIEREN];
+  const cats = [...DATA.facts.categories.filter((c) => c.sortieren && (c.items?.length >= 14 || c.cities?.length >= 10))];
   if (!cats.length) return null;
   for (let t = 0; t < 100; t++) {
     const cat = pickBalanced(cats, themes);

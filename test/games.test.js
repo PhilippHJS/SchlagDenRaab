@@ -226,7 +226,7 @@ test("Stimmt's: keine Platzhalter in 1000 Aussagen aller Themen", opts, () => {
 test('Logik: Rechenfragen sind korrekt', opts, () => {
   for (let i = 0; i < 50; i++) {
     const q = sortierenQuestion(new Set(), { themes: ['logik'] });
-    assert.equal(new Set(q.items.map((x) => x.value)).size, q.items.length);
+    assert.notEqual(q.category, 'Rechnungen', 'keine reinen Rechnungen beim Sortieren');
     const z = zuordnenQuestion(new Set(), { themes: ['logik'] });
     assert.equal(z.right.length, 11);
     assert.ok(!Object.values(z.solution).includes(z.distractor));

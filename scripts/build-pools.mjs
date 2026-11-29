@@ -28,7 +28,13 @@ function load(name) {
   }
 }
 const ds = new Proxy({}, { get: (cache, name) => (cache[name] ??= load(name)) });
-const entries = (name) => Object.entries(ds[name]).map(([id, it]) => ({ id, ...it }));
+const entries = (name) => Object.entries(ds[name] ?? {}).map(([id, it]) => ({ id, ...it }));
+// Kuratierte Datensätze: je Name nur der bekannteste Treffer
+const bestPerLabel = (list) => {
+  const m = new Map();
+  for (const r of list) if (!m.has(r.label) || m.get(r.label).sl < r.sl) m.set(r.label, r);
+  return [...m.values()];
+};
 
 // ------------------------------------------------------------------ Wert-Helfer
 const RANK_ORDER = { Preferred: 0, Normal: 1 };
@@ -190,6 +196,16 @@ const SORT_BIG = (subject, criterion, unitWord) => ({
   desc: `vom größten zum kleinsten ${unitWord}`.trim(),
 });
 
+// Nur bekannte Berge/Bauwerke (kuratierte Namensliste); ohne diese Daten nur die bekanntesten aus den großen Abfragen.
+const bergeBekannt = (() => {
+  const curated = bestPerLabel(entries('berge_bekannt'));
+  return curated.length ? curated : entries('berge').filter((m) => m.sl >= 60);
+})();
+const bauwerkeBekannt = (() => {
+  const curated = bestPerLabel(entries('bauwerke_bekannt'));
+  return curated.length ? curated : entries('bauwerke_hoehe').filter((r) => r.sl >= 45);
+})();
+
 addCategory(
   {
     id: 'berg-hoehe', title: 'Berge', unit: 'm', kind: 'number', limit: 250, minGap: 0.015,
@@ -197,7 +213,7 @@ addCategory(
     sortieren: { subject: 'diese Berge', criterion: 'nach ihrer Höhe', asc: 'vom niedrigsten zum höchsten', desc: 'vom höchsten zum niedrigsten' },
     vergleich: { more: '{a} ist höher als {b}.', less: '{a} ist niedriger als {b}.' },
   },
-  entries('berge').map((m) => ({ id: m.id, label: m.label, sl: m.sl, value: quantity(m.props.hoehe, 0.01), hint: countryHint(m.props.land) })).filter((m) => m.value > 200 && m.value < 9000),
+  bergeBekannt.map((m) => ({ id: m.id, label: m.label, sl: m.sl, value: quantity(m.props.hoehe, 0.01), hint: countryHint(m.props.land) })).filter((m) => m.value > 200 && m.value < 9000),
 );
 
 addCategory(
@@ -341,7 +357,7 @@ addCategory(
     sortieren: { subject: 'diese Bauwerke', criterion: 'nach ihrer Höhe', asc: 'vom niedrigsten zum höchsten', desc: 'vom höchsten zum niedrigsten' },
     vergleich: { more: '{a} ist höher als {b}.', less: '{a} ist niedriger als {b}.' },
   },
-  entries('bauwerke_hoehe').map((r) => {
+  bauwerkeBekannt.map((r) => {
     const v = quantity(r.props.hoehe, 0.02);
     const ort = firstLabel(r.props.ort);
     const land = countryHint(r.props.land, 1);
@@ -642,13 +658,13 @@ function addPlace(p) {
   places.push(p);
 }
 for (const c of cities) addPlace({ id: c.id, label: c.label, kind: 'stadt', lat: c.lat, lon: c.lon, country: c.country, sl: c.sl, pop: c.pop?.v ?? null });
-for (const m of entries('berge')) {
+for (const m of bergeBekannt) {
   const coord = m.props.coord?.[0];
   const country = m.props.land?.map((l) => l.id).find((id) => stateById[id]);
   if (coord && country) addPlace({ id: m.id, label: m.label, kind: 'berg', lat: coord.lat, lon: coord.lon, country, sl: m.sl });
 }
-for (const name of ['sehenswuerdigkeiten', 'bauwerke_hoehe']) {
-  for (const s of entries(name).filter(suitable)) {
+for (const list of [entries('sehenswuerdigkeiten'), bauwerkeBekannt]) {
+  for (const s of list.filter(suitable)) {
     const coord = s.props.coord?.[0];
     const country = s.props.land?.map((l) => l.id).find((id) => stateById[id]);
     if (coord && country) addPlace({ id: s.id, label: s.label, kind: 'bauwerk', lat: coord.lat, lon: coord.lon, country, sl: s.sl });
@@ -714,7 +730,10 @@ entityRel({ id: 'gemaelde-maler', title: 'Gemälde', leftTitle: 'Gemälde', righ
 entityRel({ id: 'oper-komponist', title: 'Opern', leftTitle: 'Oper', rightTitle: 'Komponist', prompt: 'Ordnet jeder Oper ihren Komponisten zu.', stimmt: 'Die Oper „{l}“ stammt von {r}.' }, 'opern', 'komponist', 120);
 entityRel({ id: 'album-interpret', title: 'Alben', leftTitle: 'Album', rightTitle: 'Interpret', prompt: 'Ordnet jedem Album zu, von wem es ist.', stimmt: '„{l}“ ist ein Album von {r}.' }, 'alben', 'interpret', 200);
 entityRel({ id: 'song-interpret', title: 'Songs', leftTitle: 'Song', rightTitle: 'Interpret', prompt: 'Ordnet jedem Song zu, von wem er ist.', stimmt: '„{l}“ ist ein Song von {r}.' }, 'songs', 'interpret', 200);
-entityRel({ id: 'berg-gebirge', title: 'Berge', leftTitle: 'Berg', rightTitle: 'Gebirge', prompt: 'Ordnet jedem Berg sein Gebirge zu.', stimmt: null }, 'berge', 'gebirge', 200);
+addRelation(
+  { id: 'berg-gebirge', title: 'Berge', leftTitle: 'Berg', rightTitle: 'Gebirge', prompt: 'Ordnet jedem Berg sein Gebirge zu.', stimmt: null, limit: 200 },
+  bergeBekannt.map((r) => ({ l: { id: r.id, label: r.label }, r: named(r.props.gebirge).map(ent), sl: r.sl })),
+);
 entityRel({ id: 'fluss-muendung', title: 'Flüsse', leftTitle: 'Fluss', rightTitle: 'mündet in', prompt: 'Ordnet jedem Fluss zu, wo er mündet.', stimmt: null }, 'fluesse', 'muendung', 200);
 
 addRelation(
