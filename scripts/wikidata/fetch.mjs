@@ -127,6 +127,11 @@ function propQuery(ids, prop) {
         OPTIONAL { ?o wikibase:sitelinks ?osl } }`;
     case 'string':
       return `SELECT ?i ?v WHERE { ${v} ?i wdt:${prop.p} ?v . }`;
+    case 'labels':
+      return `SELECT ?i ?v ?lang WHERE { ${v} ?i rdfs:label ?v . BIND(LANG(?v) AS ?lang)
+        FILTER(?lang IN (${prop.langs.map((l) => `"${l}"`).join(', ')}, "mul")) }`;
+    case 'pokedex':
+      return `SELECT ?i ?v WHERE { ${v} ?i p:P1685 ?st . ?st ps:P1685 ?v ; pq:P972 wd:Q20005020 . }`;
     case 'coord':
       return `SELECT ?i ?v WHERE { ${v} ?i wdt:${prop.p} ?v . }`;
     default:
@@ -151,6 +156,8 @@ function convertRow(kind, row) {
       return row.o.startsWith('Q') ? { id: row.o, label: row.oLabel ?? row.oMul ?? null, sl: row.osl ? Number(row.osl) : 0 } : null;
     case 'coord':
       return /^Point/.test(row.v) && !/<http/.test(row.v) ? parseCoord(row.v) : null; // nur Erde
+    case 'labels':
+      return { lang: row.lang, v: row.v };
     default:
       return row.v;
   }
@@ -217,7 +224,7 @@ async function fetchDataset(ds, log) {
       }
     }
     for (const id of named) if (items[id].props[key]) filled++;
-    log.push(`- ${key} (${prop.p}): ${filled}`);
+    log.push(`- ${key} (${prop.p ?? prop.kind}): ${filled}`);
   }
 
   // Fehlende Namen verknüpfter Elemente (z. B. Hauptstadt) über die API ergänzen

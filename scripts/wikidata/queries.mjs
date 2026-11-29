@@ -57,6 +57,7 @@ export const DATASETS = [
       kfz: { p: 'P395', kind: 'string' },
       waehrung: { p: 'P38', kind: 'entity' },
       nachbarn: { p: 'P47', kind: 'entity' },
+      amtssprache: { p: 'P37', kind: 'entity' },
       coord: COORD,
     },
   },
@@ -230,8 +231,149 @@ export const DATASETS = [
     base: '?i wdt:P31 wd:Q11344 ; wdt:P1086 [] .',
     minSitelinks: 0,
     aliases: true,
-    props: { ordnungszahl: { p: 'P1086', kind: 'quantityRaw' }, symbol: { p: 'P246', kind: 'string' } },
+    props: { ordnungszahl: { p: 'P1086', kind: 'quantityRaw' }, symbol: { p: 'P246', kind: 'string' }, entdeckung: { p: 'P575', kind: 'time' } },
   },
+
+  // ---------- Sport ----------
+  {
+    name: 'fussballvereine',
+    base: '?i wdt:P31 wd:Q476028 .',
+    minSitelinks: 50,
+    props: { gruendung: { p: 'P571', kind: 'time' }, land: COUNTRY, stadion: { p: 'P115', kind: 'entity' } },
+  },
+  {
+    name: 'fussballspieler',
+    base: occupation('Q937857'),
+    minSitelinks: 90,
+    props: { geburt: { p: 'P569', kind: 'time' }, land: { p: 'P1532', kind: 'entity' } },
+  },
+  {
+    name: 'sportler',
+    base: '?i wdt:P31 wd:Q5 ; wdt:P641 [] .',
+    minSitelinks: 110,
+    props: { sport: { p: 'P641', kind: 'entity' }, geburt: { p: 'P569', kind: 'time' } },
+  },
+  {
+    name: 'wm_turniere',
+    base: '?i wdt:P3450 wd:Q19317 .',
+    minSitelinks: 0,
+    props: { gastgeber: COUNTRY, sieger: { p: 'P1346', kind: 'entity' }, start: { p: 'P580', kind: 'time' }, datum: { p: 'P585', kind: 'time' } },
+  },
+  {
+    name: 'weltmeister_laender',
+    base: '?wc wdt:P3450 wd:Q19317 ; wdt:P1346 ?team . ?team wdt:P17 ?i . ?i wdt:P297 [] .',
+    minSitelinks: 0,
+    aliases: true,
+    props: {},
+  },
+  {
+    name: 'olympia',
+    base: '?i wdt:P31 wd:Q135976384 .',
+    minSitelinks: 0,
+    props: { ort: { p: 'P276', kind: 'entity' }, land: COUNTRY, start: { p: 'P580', kind: 'time' }, datum: { p: 'P585', kind: 'time' } },
+  },
+
+  // ---------- Popkultur & Gaming ----------
+  {
+    name: 'videospiele',
+    base: '?i wdt:P31 wd:Q7889 .',
+    minSitelinks: 45,
+    props: { datum: { p: 'P577', kind: 'time' }, entwickler: { p: 'P178', kind: 'entity' } },
+  },
+  {
+    name: 'konsolen',
+    base: '?i wdt:P31 wd:Q8076 .',
+    minSitelinks: 20,
+    aliases: true,
+    props: { datum: { p: 'P577', kind: 'time' }, hersteller: { p: 'P176', kind: 'entity' } },
+  },
+  {
+    name: 'serien',
+    base: '?i wdt:P31 wd:Q5398426 .',
+    minSitelinks: 55,
+    props: { start: { p: 'P580', kind: 'time' }, sender: { p: 'P449', kind: 'entity' }, land: { p: 'P495', kind: 'entity' } },
+  },
+  {
+    name: 'pokemon',
+    base: '?i p:P1685 ?st . ?st pq:P972 wd:Q20005020 .',
+    minSitelinks: 0,
+    aliases: true,
+    props: { nummer: { kind: 'pokedex' } },
+  },
+  {
+    name: 'schauspieler',
+    base: occupation('Q33999'),
+    minSitelinks: 110,
+    props: { geburt: { p: 'P569', kind: 'time' } },
+  },
+  {
+    name: 'musiker',
+    base: [occupation('Q177220'), occupation('Q639669')],
+    minSitelinks: 110,
+    props: { geburt: { p: 'P569', kind: 'time' } },
+  },
+
+  // ---------- Geschichte, Wissenschaft & Natur ----------
+  {
+    name: 'erfindungen',
+    base: '?i wdt:P61 [] ; wdt:P575 [] .',
+    minSitelinks: 50,
+    props: { erfinder: { p: 'P61', kind: 'entity' }, jahr: { p: 'P575', kind: 'time' } },
+  },
+  {
+    name: 'ereignisse',
+    base: ['?i wdt:P31 wd:Q198 .', '?i wdt:P31 wd:Q178561 .', '?i wdt:P31 wd:Q10931 .'],
+    minSitelinks: 60,
+    props: { start: { p: 'P580', kind: 'time' }, datum: { p: 'P585', kind: 'time' } },
+  },
+  {
+    name: 'raumfahrt',
+    base: ['?i wdt:P31 wd:Q752783 .', '?i wdt:P31 wd:Q2133344 .'],
+    minSitelinks: 35,
+    props: { start: { p: 'P619', kind: 'time' } },
+  },
+  {
+    name: 'himmelskoerper',
+    base: '{ ?i wdt:P397 wd:Q525 } UNION { ?i wdt:P397/wdt:P397 wd:Q525 }',
+    minSitelinks: 40,
+    props: { radius: { p: 'P2120', kind: 'quantity' } },
+  },
+  {
+    name: 'tiere',
+    base: '?i wdt:P105 wd:Q7432 ; wdt:P1843 [] .',
+    minSitelinks: 110,
+    props: { taxon: { p: 'P225', kind: 'string' }, masse: { p: 'P2067', kind: 'quantity' } },
+  },
+
+  // ---------- Essen & Trinken ----------
+  {
+    name: 'gerichte',
+    base: ['?i wdt:P31 wd:Q19861951 .', '?i wdt:P31 wd:Q1391582 .', '?i wdt:P279 wd:Q746549 .', '?i wdt:P31 wd:Q746549 .'],
+    minSitelinks: 25,
+    props: { herkunft: { p: 'P495', kind: 'entity' } },
+  },
+  {
+    name: 'kaese',
+    base: '?i wdt:P279 wd:Q10943 .',
+    minSitelinks: 12,
+    props: { herkunft: { p: 'P495', kind: 'entity' } },
+  },
+  {
+    name: 'getraenke',
+    base: '?i wdt:P279+ wd:Q154 .',
+    minSitelinks: 25,
+    props: { herkunft: { p: 'P495', kind: 'entity' } },
+  },
+
+  // ---------- Sprache ----------
+  {
+    name: 'woerter',
+    // Alltagswörter: Element mit genau diesem deutschen Namen (das bekannteste wird später gewählt)
+    base: `VALUES ?w { "Hund"@de "Katze"@de "Pferd"@de "Kuh"@de "Schwein"@de "Schaf"@de "Ziege"@de "Huhn"@de "Ente"@de "Gans"@de "Maus"@de "Ratte"@de "Kaninchen"@de "Wolf"@de "Fuchs"@de "Löwe"@de "Tiger"@de "Elefant"@de "Giraffe"@de "Affe"@de "Schlange"@de "Frosch"@de "Schildkröte"@de "Biene"@de "Ameise"@de "Schmetterling"@de "Spinne"@de "Eule"@de "Adler"@de "Taube"@de "Wal"@de "Delfin"@de "Hai"@de "Krokodil"@de "Igel"@de "Eichhörnchen"@de "Hirsch"@de "Pinguin"@de "Kamel"@de "Esel"@de "Apfel"@de "Birne"@de "Banane"@de "Erdbeere"@de "Kirsche"@de "Zitrone"@de "Orange"@de "Weintraube"@de "Kartoffel"@de "Tomate"@de "Gurke"@de "Möhre"@de "Zwiebel"@de "Knoblauch"@de "Brot"@de "Käse"@de "Butter"@de "Milch"@de "Reis"@de "Honig"@de "Zucker"@de "Salz"@de "Pfeffer"@de "Kaffee"@de "Tee"@de "Wein"@de "Bier"@de "Wasser"@de "Schokolade"@de "Nuss"@de "Pilz"@de "Mehl"@de "Sonne"@de "Mond"@de "Stern"@de "Baum"@de "Blume"@de "Rose"@de "Wald"@de "Berg"@de "Fluss"@de "Meer"@de "Insel"@de "Regen"@de "Schnee"@de "Wind"@de "Wolke"@de "Feuer"@de "Eis"@de "Sand"@de "Stein"@de "Gold"@de "Silber"@de "Eisen"@de "Regenbogen"@de "Blitz"@de "Erdbeben"@de "Vulkan"@de "Wüste"@de "Höhle"@de "Haus"@de "Tür"@de "Fenster"@de "Tisch"@de "Stuhl"@de "Bett"@de "Schlüssel"@de "Buch"@de "Brief"@de "Uhr"@de "Brille"@de "Schuh"@de "Hut"@de "Messer"@de "Gabel"@de "Löffel"@de "Teller"@de "Tasse"@de "Flasche"@de "Kerze"@de "Spiegel"@de "Regenschirm"@de "Ball"@de "Auto"@de "Fahrrad"@de "Zug"@de "Schiff"@de "Flugzeug"@de "Brücke"@de "Kirche"@de "Schule"@de "Krankenhaus"@de "Geld"@de "Musik"@de "Herz"@de "Hand"@de "Auge"@de "Ohr"@de "Nase"@de "Mund"@de "Zahn"@de "Blut"@de "Schere"@de "Kissen"@de "Leiter"@de } ?i rdfs:label ?w . FILTER NOT EXISTS { ?i wdt:P31 wd:Q4167410 }`,
+    minSitelinks: 30,
+    props: { namen: { kind: 'labels', langs: ['en', 'fr', 'es', 'it'] } },
+  },
+  { name: 'eu_sprachen', base: 'wd:Q458 wdt:P37 ?i .', minSitelinks: 0, aliases: true, props: {} },
 
   // ---------- Listen für „Wer weiß mehr?“ ----------
   { name: 'eu_mitglieder', base: memberNow('Q458'), minSitelinks: 0, aliases: true, props: {} },
