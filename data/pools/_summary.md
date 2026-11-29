@@ -33,8 +33,7 @@ Chemische Elemente: 118
 Fußball-WMs: 26
 - Fakten **serie-start**: 154 (z. B. Game of Thrones=2011, Liv und Maddie=2013, The Big Bang Theory=2007)
 - Fakten **videospiel-jahr**: 110 (z. B. Minecraft=2009, Grand Theft Auto V=2013, Tetris=1985)
-- Fakten **konsole-jahr**: 0
-- ⚠️ Kategorie konsole-jahr zu klein (0) – ausgelassen
+- Fakten **konsole-jahr**: 118 (z. B. Wii=2006, Xbox 360=2005, PlayStation 4=2013)
 - Fakten **schauspieler-geburt**: 245 (z. B. Charlie Chaplin=1889, Salvador Dalí=1904, Marilyn Monroe=1926)
 - Fakten **musiker-geburt**: 161 (z. B. Michael Jackson=1958, Charlie Chaplin=1889, Marilyn Monroe=1926)
 - Fakten **pokedex**: 250 (z. B. Pikachu=25, Bisasam=1, Glumanda=4)
@@ -74,8 +73,7 @@ Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
 - Zuordnung **wm-gastgeber**: 23 (z. B. Fußball-WM 2018 → Russland; Fußball-WM 2014 → Brasilien)
 - Zuordnung **olympia-ort**: 26 (z. B. 2012 → London; 2016 → Rio de Janeiro)
 - Zuordnung **videospiel-entwickler**: 80 (z. B. Grand Theft Auto: San Andreas → Rockstar North; Roblox → Roblox Corporation)
-- Zuordnung **konsole-hersteller**: 0
-- ⚠️ Zuordnung konsole-hersteller zu klein – ausgelassen
+- Zuordnung **konsole-hersteller**: 113 (z. B. Wii → Nintendo/Foxconn; Xbox 360 → Microsoft/Foxconn/Flex LTD/Wistron/Celestica)
 - Zuordnung **serie-sender**: 134 (z. B. Game of Thrones → HBO; Liv und Maddie → Disney Channel)
 - Zuordnung **erfindung-erfinder**: 250 (z. B. Computer → Charles Babbage; Uranus → Wilhelm Herschel)
 - Zuordnung **tier-taxon**: 105 (z. B. Löwe → Panthera leo; Mais → Zea mays)
@@ -112,8 +110,7 @@ Orte: 4625 (Städte 3110, Berge 647, Bauwerke 868)
 - Liste **fussball-weltmeister**: 8 (erwartet 8)
 - Liste **olympia-staedte**: 19
 - Liste **pokemon-gen1**: 154 (erwartet 151)
-- Liste **nintendo-konsolen**: 0
-- ⚠️ Liste nintendo-konsolen zu klein – ausgelassen
+- Liste **nintendo-konsolen**: 30
 - Liste **eu-sprachen**: 24 (erwartet 24)
 
-Fakten-Kategorien: 38, Zuordnungen: 37, Listen: 26, Orte: 4625
+Fakten-Kategorien: 39, Zuordnungen: 38, Listen: 27, Orte: 4625
