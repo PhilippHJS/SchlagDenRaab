@@ -21,8 +21,8 @@ const CITY_CLASSES = 'wd:Q515 wd:Q1549591 wd:Q1637706 wd:Q5119 wd:Q200250';
 // Souveräne Staaten mit ISO-Code. Dänemark (Q35) und die Niederlande (Q55) sind in Wikidata
 // nur „Land“ (das Königreich ist der Staat), deshalb explizit dabei.
 const STATES = `
-  ?i wdt:P297 ?iso .
-  { ?i wdt:P31 wd:Q3624078 } UNION { ?i wdt:P463 wd:Q1065 } UNION { VALUES ?i { wd:Q35 wd:Q55 } }
+  { ?i wdt:P297 [] . { ?i wdt:P31 wd:Q3624078 } UNION { ?i wdt:P463 wd:Q1065 } }
+  UNION { VALUES ?i { wd:Q35 wd:Q55 } }
   FILTER NOT EXISTS { ?i wdt:P576 [] }`;
 
 const POP = { p: 'P1082', kind: 'quantityRaw' };
@@ -36,7 +36,7 @@ const occupation = (q) => `?i wdt:P106 wd:${q} ; wdt:P31 wd:Q5 .`;
 const memberNow = (org) => `
   ?i p:P463 ?st . ?st ps:P463 wd:${org} .
   FILTER NOT EXISTS { ?st pq:P582 [] }
-  FILTER(EXISTS { ?i wdt:P297 [] } || ?i IN (wd:Q756617, wd:Q29999))`;
+  FILTER(EXISTS { ?i wdt:P297 [] } || ?i IN (wd:Q756617, wd:Q29999, wd:Q35, wd:Q55))`;
 const positionHeld = (pos) => `?i p:P39/ps:P39 wd:${pos} ; wdt:P31 wd:Q5 .`;
 
 export const DATASETS = [

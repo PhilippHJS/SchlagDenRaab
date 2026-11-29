@@ -19,6 +19,24 @@ const store = {
   },
 };
 
+// Spieler-Token pro Tab (sessionStorage), damit zwei Tabs im selben Browser zwei Spieler sein können
+const session = {
+  get(k) {
+    try {
+      return sessionStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      sessionStorage.setItem(k, v);
+    } catch {
+      /* egal */
+    }
+  },
+};
+
 const app = document.getElementById('app');
 const S = {
   ws: null,
@@ -40,14 +58,14 @@ function connect(code) {
   S.ws = ws;
   ws.onopen = () => {
     S.online = true;
-    ws.send(JSON.stringify({ t: 'join', room: S.room, name: S.name, token: S.room ? store.get('sdr:token:' + S.room) : null }));
+    ws.send(JSON.stringify({ t: 'join', room: S.room, name: S.name, token: S.room ? session.get('sdr:token:' + S.room) : null }));
   };
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.t === 'joined') {
       S.room = msg.room;
       S.info = msg.info;
-      store.set('sdr:token:' + msg.room, msg.token);
+      session.set('sdr:token:' + msg.room, msg.token);
       history.replaceState(null, '', `?r=${msg.room}`);
     } else if (msg.t === 'state') {
       S.state = msg;
@@ -286,5 +304,5 @@ function finalView(match) {
 setInterval(tickTimers, 250);
 window.addEventListener('resize', () => document.dispatchEvent(new Event('sdr:layout')));
 const initial = new URLSearchParams(location.search).get('r');
-if (initial && store.get('sdr:token:' + initial.toUpperCase()) && S.name) connect(initial.toUpperCase());
+if (initial && session.get('sdr:token:' + initial.toUpperCase()) && S.name) connect(initial.toUpperCase());
 else render();

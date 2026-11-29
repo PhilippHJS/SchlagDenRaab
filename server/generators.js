@@ -206,7 +206,7 @@ export function zuordnenQuestion(used) {
     const leftLabels = new Set();
     const rightLabels = new Set();
     for (const p of shuffle(rel.pairs)) {
-      const r = pick(p.r);
+      const r = p.r[0]; // bekannteste richtige Antwort anzeigen, alle anderen gelten trotzdem
       if (leftLabels.has(p.l.label) || rightLabels.has(r.label)) continue;
       const rIds = new Set(p.r.map((x) => x.id));
       // Eindeutigkeit: kein bereits gewählter Begriff darf auch zu r passen und umgekehrt
@@ -221,7 +221,7 @@ export function zuordnenQuestion(used) {
     // elfter Begriff rechts, der zu keinem linken passt
     let distractor = null;
     for (const p of shuffle(rel.pairs)) {
-      const r = pick(p.r);
+      const r = p.r[0];
       if (rightLabels.has(r.label) || chosen.some((c) => c.rIds.has(r.id) || c.left.id === p.l.id)) continue;
       distractor = r;
       break;
@@ -320,7 +320,7 @@ function relationStatement(used) {
     let truth = Math.random() < 0.5;
     let r;
     if (truth) {
-      r = pick(p.r);
+      r = p.r[0];
     } else {
       const validIds = new Set(p.r.map((x) => x.id));
       const decoys = (p.decoys ?? []).filter((d) => !validIds.has(d.id));
@@ -328,7 +328,7 @@ function relationStatement(used) {
         r = pick(decoys);
       } else {
         const other = pick(rel.pairs);
-        r = pick(other.r);
+        r = other.r[0];
         if (validIds.has(r.id) || p.r.some((x) => x.label === r.label)) continue;
       }
     }

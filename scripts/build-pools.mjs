@@ -64,24 +64,28 @@ function latest(vals) {
 }
 
 function parseYear(t) {
-  const m = /^([+-])(\d+)-/.exec(t ?? '');
+  const m = /^([+-]?)(\d+)-/.exec(t ?? '');
   if (!m) return null;
   const y = Number(m[2]);
   return m[1] === '-' ? -y : y;
 }
 
-/** Jahreszahl. mode 'min': frühestes Jahr (z. B. Erstveröffentlichung), 'unique': nur wenn eindeutig */
+/** Jahreszahl. mode 'min': frühestes Jahr (z. B. Erstveröffentlichung), 'unique': nur wenn alle Angaben übereinstimmen */
 function year(vals, mode = 'unique') {
   const ys = (vals ?? []).filter((v) => v.prec >= 9 && v.rank !== 'Deprecated').map((v) => parseYear(v.t)).filter((y) => y !== null);
   if (!ys.length) return null;
   const uniq = [...new Set(ys)];
   if (mode === 'min') return Math.min(...uniq);
-  const pref = bestRank((vals ?? []).filter((v) => v.prec >= 9)).map((v) => parseYear(v.t));
-  const up = [...new Set(pref)];
-  return up.length === 1 ? up[0] : uniq.length === 1 ? uniq[0] : null;
+  return uniq.length === 1 ? uniq[0] : null;
 }
 
-const named = (vals) => (vals ?? []).filter((v) => v.label && !/^Q\d+$/.test(v.label));
+// Verknüpfte Elemente mit Namen, bekannteste zuerst
+// Orte, die für ein Spiel unpassend (Gedenkstätten) oder mehrdeutig (Allerweltsnamen) sind
+const UNSUITABLE = /\bKZ\b|Konzentrationslager|Vernichtungslager|Gedenkstätte|Mahnmal|Massaker|Gefängnis/i;
+const GENERIC = new Set(['Frauenkirche', 'Dom', 'Rathaus', 'Marienkirche', 'Nikolaikirche', 'Stadtkirche', 'Neues Museum', 'Altes Museum', 'Zwinger', 'Residenz', 'Messeturm', 'Fernsehturm', 'Stadtschloss', 'Kathedrale', 'Münster', 'Hauptbahnhof', 'Olympiastadion', 'Nationalmuseum', 'Nationalstadion', 'Nationaltheater', 'Königspalast', 'Großer Basar', 'Schloss Montsoreau']);
+const suitable = (it) => !UNSUITABLE.test(it.label) && !GENERIC.has(it.label);
+const named = (vals) => (vals ?? []).filter((v) => v.label && !/^Q\d+$/.test(v.label)).sort((a, b) => (b.sl ?? 0) - (a.sl ?? 0));
+const BAD_AUTHOR = /verschiedene|unbekannt|anonym|various|unknown/i;
 const firstLabel = (vals) => named(vals)[0]?.label ?? null;
 const now = new Date().getFullYear();
 
@@ -136,7 +140,7 @@ const states = entries('laender').map((c) => {
 const stateById = Object.fromEntries(states.map((s) => [s.id, s]));
 summary.push(`Staaten: ${states.length}`);
 if (states.length < 180 || states.length > 215) warn(`ungewöhnliche Anzahl Staaten: ${states.length}`);
-for (const must of ['Deutschland', 'Frankreich', 'Vereinigte Staaten', 'China', 'Niederlande', 'Dänemark', 'Australien']) {
+for (const must of ['Deutschland', 'Frankreich', 'Vereinigte Staaten', 'Volksrepublik China', 'Niederlande', 'Dänemark', 'Australien']) {
   if (!states.some((s) => s.label === must)) warn(`Staat fehlt: ${must}`);
 }
 const countryLabel = (id) => stateById[id]?.label ?? null;
@@ -246,12 +250,16 @@ addCategory(
   citiesDe.filter((c) => c.pop.v >= 80000 && c.pop.year >= now - 10).map((c) => ({ id: c.id, label: c.label, sl: c.sl, value: c.pop.v, stand: c.pop.year })),
 );
 
-const bl = entries('bundeslaender');
+const bl = entries('bundeslaender').map((b) => {
+  // Stadtstaaten Berlin und Hamburg haben in Wikidata keine eigene Hauptstadt
+  if (!named(b.props.hauptstadt).length && ['Berlin', 'Hamburg'].includes(b.label)) b.props.hauptstadt = [{ id: b.id, label: b.label, sl: b.sl }];
+  return b;
+});
 summary.push(`Bundesländer: ${bl.length}`);
 if (bl.length !== 16) warn(`Bundesländer: ${bl.length} statt 16`);
 addCategory(
   {
-    id: 'bundesland-einwohner', title: 'Bundesländer', unit: 'Einwohner', kind: 'number', minGap: 0.04,
+    id: 'bundesland-einwohner', title: 'Bundesländer', unit: 'Einwohner', kind: 'number', minGap: 0.04, weight: 0.7,
     schaetzen: 'Wie viele Einwohner hat dieses Bundesland?',
     sortieren: { subject: 'diese Bundesländer', criterion: 'nach ihrer Einwohnerzahl', asc: 'von den wenigsten zu den meisten Einwohnern', desc: 'von den meisten zu den wenigsten Einwohnern' },
     vergleich: { more: '{a} hat mehr Einwohner als {b}.', less: '{a} hat weniger Einwohner als {b}.' },
@@ -263,7 +271,7 @@ addCategory(
 );
 addCategory(
   {
-    id: 'bundesland-flaeche', title: 'Bundesländer', unit: 'km²', kind: 'number', minGap: 0.04,
+    id: 'bundesland-flaeche', title: 'Bundesländer', unit: 'km²', kind: 'number', minGap: 0.04, weight: 0.7,
     schaetzen: 'Wie groß ist die Fläche dieses Bundeslandes?',
     sortieren: { subject: 'diese Bundesländer', criterion: 'nach ihrer Fläche', asc: 'vom kleinsten zum größten', desc: 'vom größten zum kleinsten' },
     vergleich: { more: '{a} ist flächenmäßig größer als {b}.', less: '{a} ist flächenmäßig kleiner als {b}.' },
@@ -384,24 +392,28 @@ yearCat('album-jahr', 'Alben', 'alben', 'datum', 'min', {
   schaetzen: 'In welchem Jahr erschien dieses Album?',
   sortieren: SORT_YEAR('diese Alben'),
   vergleich: { more: '„{a}“ erschien später als „{b}“.', less: '„{a}“ erschien früher als „{b}“.' },
+  weight: 0.6,
 }, (r) => firstLabel(r.props.interpret), 200, 1950);
 
 yearCat('song-jahr', 'Songs', 'songs', 'datum', 'min', {
   schaetzen: 'In welchem Jahr erschien dieser Song?',
   sortieren: SORT_YEAR('diese Songs'),
   vergleich: { more: '„{a}“ erschien später als „{b}“.', less: '„{a}“ erschien früher als „{b}“.' },
+  weight: 0.6,
 }, (r) => firstLabel(r.props.interpret), 200, 1950);
 
 yearCat('oper-urauffuehrung', 'Opern', 'opern', 'urauffuehrung', 'min', {
   schaetzen: 'In welchem Jahr wurde diese Oper uraufgeführt?',
   sortieren: SORT_YEAR('diese Opern'),
   vergleich: { more: '„{a}“ wurde später uraufgeführt als „{b}“.', less: '„{a}“ wurde früher uraufgeführt als „{b}“.' },
+  weight: 0.6,
 }, (r) => firstLabel(r.props.komponist), 120, 1600);
 
 yearCat('gemaelde-jahr', 'Gemälde', 'gemaelde', 'entstehung', 'unique', {
   schaetzen: 'In welchem Jahr entstand dieses Gemälde?',
   sortieren: SORT_YEAR('diese Gemälde'),
   vergleich: { more: '„{a}“ ist jünger als „{b}“.', less: '„{a}“ ist älter als „{b}“.' },
+  weight: 0.6,
 }, (r) => firstLabel(r.props.maler), 150, 1200);
 
 const elements = entries('elemente')
@@ -410,7 +422,7 @@ const elements = entries('elemente')
 summary.push(`Chemische Elemente: ${elements.length}`);
 addCategory(
   {
-    id: 'element-ordnungszahl', title: 'Chemische Elemente', unit: '', kind: 'number', minAbsGap: 1,
+    id: 'element-ordnungszahl', title: 'Chemische Elemente', unit: '', kind: 'number', minAbsGap: 1, weight: 0.5,
     schaetzen: 'Welche Ordnungszahl hat dieses chemische Element?',
     sortieren: { subject: 'diese Elemente', criterion: 'nach ihrer Ordnungszahl', asc: 'von der kleinsten zur größten', desc: 'von der größten zur kleinsten' },
     vergleich: { more: '{a} hat eine höhere Ordnungszahl als {b}.', less: '{a} hat eine niedrigere Ordnungszahl als {b}.' },
@@ -452,7 +464,7 @@ for (const m of entries('berge')) {
   if (coord && country) addPlace({ id: m.id, label: m.label, kind: 'berg', lat: coord.lat, lon: coord.lon, country, sl: m.sl });
 }
 for (const name of ['sehenswuerdigkeiten', 'bauwerke_hoehe']) {
-  for (const s of entries(name)) {
+  for (const s of entries(name).filter(suitable)) {
     const coord = s.props.coord?.[0];
     const country = s.props.land?.map((l) => l.id).find((id) => stateById[id]);
     if (coord && country) addPlace({ id: s.id, label: s.label, kind: 'bauwerk', lat: coord.lat, lon: coord.lon, country, sl: s.sl });
@@ -512,7 +524,7 @@ const entityRel = (cfg, dsName, prop, limit, filter) =>
     { limit, ...cfg },
     entries(dsName).filter(filter ?? (() => true)).map((r) => ({ l: { id: r.id, label: r.label }, r: named(r.props[prop]).map(ent), sl: r.sl })),
   );
-entityRel({ id: 'buch-autor', title: 'Bücher', leftTitle: 'Buch', rightTitle: 'Autor/in', prompt: 'Ordnet jedem Buch zu, wer es geschrieben hat.', stimmt: '„{l}“ wurde von {r} geschrieben.' }, 'buecher', 'autor', 200);
+entityRel({ id: 'buch-autor', title: 'Bücher', leftTitle: 'Buch', rightTitle: 'Autor/in', prompt: 'Ordnet jedem Buch zu, wer es geschrieben hat.', stimmt: '„{l}“ wurde von {r} geschrieben.' }, 'buecher', 'autor', 200, (r) => !named(r.props.autor).some((a) => BAD_AUTHOR.test(a.label)));
 entityRel({ id: 'film-regie', title: 'Filme', leftTitle: 'Film', rightTitle: 'Regie', prompt: 'Ordnet jedem Film zu, wer Regie geführt hat.', stimmt: 'Bei „{l}“ hat {r} Regie geführt.' }, 'filme', 'regie', 250);
 entityRel({ id: 'gemaelde-maler', title: 'Gemälde', leftTitle: 'Gemälde', rightTitle: 'Maler/in', prompt: 'Ordnet jedem Gemälde zu, wer es gemalt hat.', stimmt: '„{l}“ wurde von {r} gemalt.' }, 'gemaelde', 'maler', 150);
 entityRel({ id: 'oper-komponist', title: 'Opern', leftTitle: 'Oper', rightTitle: 'Komponist', prompt: 'Ordnet jeder Oper ihren Komponisten zu.', stimmt: 'Die Oper „{l}“ stammt von {r}.' }, 'opern', 'komponist', 120);
@@ -531,21 +543,21 @@ addRelation(
 );
 addRelation(
   { id: 'land-waehrung', title: 'Währungen', leftTitle: 'Land', rightTitle: 'Währung', prompt: 'Ordnet jedem Land seine Währung zu.', stimmt: 'Die Währung von {l.dat} ist {r}.', limit: 130 },
-  states.map((s) => ({ l: { id: s.id, label: s.label, dat: s.forms.dat }, r: named(s.props.waehrung).map(ent), sl: s.sl })),
+  states.filter((s) => named(s.props.waehrung).length === 1).map((s) => ({ l: { id: s.id, label: s.label, dat: s.forms.dat }, r: named(s.props.waehrung).map(ent), sl: s.sl })),
 );
 addRelation(
   { id: 'stadt-kfz', title: 'Kfz-Kennzeichen', leftTitle: 'Stadt', rightTitle: 'Kennzeichen', prompt: 'Ordnet jeder Stadt ihr Kfz-Kennzeichen zu.', stimmt: 'Das Kfz-Kennzeichen von {l} ist „{r}“.', limit: 120 },
   citiesDe.filter((c) => c.kfz.length).map((c) => ({ l: { id: c.id, label: c.label }, r: c.kfz.filter((k) => /^[A-ZÄÖÜ]{1,3}$/.test(k)).map(str), sl: c.sl })),
 );
-const countryRel = (cfg, dsName, prop, limit) =>
+const countryRel = (cfg, dsName, prop, limit, filter) =>
   addRelation(
     { limit, ...cfg },
-    entries(dsName).map((r) => {
+    entries(dsName).filter(filter ?? (() => true)).map((r) => {
       const ids = [...new Set((r.props[prop] ?? []).map((v) => v.id))].filter((id) => stateById[id]);
       return { l: { id: r.id, label: r.label }, r: ids.map(countryEnt), sl: r.sl };
     }),
   );
-countryRel({ id: 'bauwerk-land', title: 'Bauwerke', leftTitle: 'Bauwerk', rightTitle: 'Land', prompt: 'Ordnet jedes Bauwerk dem Land zu, in dem es steht.', stimmt: '{l} steht in {r.dat}.' }, 'sehenswuerdigkeiten', 'land', 250);
+countryRel({ id: 'bauwerk-land', title: 'Bauwerke', leftTitle: 'Bauwerk', rightTitle: 'Land', prompt: 'Ordnet jedes Bauwerk dem Land zu, in dem es steht.', stimmt: '{l} steht in {r.dat}.' }, 'sehenswuerdigkeiten', 'land', 250, suitable);
 countryRel({ id: 'unternehmen-land', title: 'Unternehmen', leftTitle: 'Unternehmen', rightTitle: 'Land', prompt: 'Ordnet jedes Unternehmen seinem Heimatland zu.', stimmt: '{l} ist ein Unternehmen aus {r.dat}.' }, 'unternehmen', 'land', 200);
 countryRel({ id: 'band-land', title: 'Bands', leftTitle: 'Band', rightTitle: 'Herkunft', prompt: 'Ordnet jede Band ihrem Herkunftsland zu.', stimmt: '{l} kommt aus {r.dat}.' }, 'bands', 'herkunft', 200);
 
@@ -586,8 +598,18 @@ addList(
 addList({ id: 'us-staaten', title: 'US-Bundesstaaten', prompt: 'Nennt Bundesstaaten der USA!' }, entries('us_staaten').map((b) => withAliases(b)), 50);
 addList({ id: 'kantone', title: 'Schweizer Kantone', prompt: 'Nennt Kantone der Schweiz!' }, entries('kantone').map((b) => withAliases(b, stripPrefix(b.label, /^Kanton /))), 26);
 addList({ id: 'at-bundeslaender', title: 'Österreichische Bundesländer', prompt: 'Nennt österreichische Bundesländer!' }, entries('at_bundeslaender').map((b) => withAliases(b)), 9);
-addList({ id: 'eu', title: 'EU-Mitgliedstaaten', prompt: 'Nennt Mitgliedstaaten der Europäischen Union!' }, entries('eu_mitglieder').map((b) => withAliases(b, stateById[b.id] ? stateById[b.id].aliases : [])), 27);
-addList({ id: 'nato', title: 'NATO-Mitglieder', prompt: 'Nennt Mitgliedstaaten der NATO!' }, entries('nato_mitglieder').map((b) => withAliases(b, stateById[b.id]?.aliases ?? [])), 32);
+const KINGDOM = { Q756617: 'Q35', Q29999: 'Q55' }; // Königreich Dänemark/Niederlande -> Land
+const members = (name) => {
+  const out = new Map();
+  for (const b of entries(name)) {
+    const s = stateById[KINGDOM[b.id] ?? b.id];
+    const it = s ? withAliases(s) : withAliases(b);
+    out.set(it.id, it);
+  }
+  return [...out.values()];
+};
+addList({ id: 'eu', title: 'EU-Mitgliedstaaten', prompt: 'Nennt Mitgliedstaaten der Europäischen Union!' }, members('eu_mitglieder'), 27);
+addList({ id: 'nato', title: 'NATO-Mitglieder', prompt: 'Nennt Mitgliedstaaten der NATO!' }, members('nato_mitglieder'), 32);
 const de = stateById.Q183;
 addList(
   { id: 'nachbarn-de', title: 'Nachbarländer Deutschlands', prompt: 'Nennt Länder, die an Deutschland grenzen!' },
@@ -606,7 +628,7 @@ addList(
   { id: 'hauptstaedte-europa', title: 'Hauptstädte Europas', prompt: 'Nennt Hauptstädte europäischer Staaten!' },
   states.filter((s) => s.continents.includes('Q46')).flatMap((s) => s.capitals.map((c) => ({ id: c.id, label: c.label, aliases: [] }))),
 );
-addList({ id: 'euro', title: 'Länder mit dem Euro', prompt: 'Nennt Staaten, in denen der Euro offizielle Währung ist!' }, states.filter((s) => (s.props.waehrung ?? []).some((w) => w.id === 'Q4916')).map((s) => withAliases(s)));
+addList({ id: 'euro', title: 'Länder mit dem Euro', prompt: 'Nennt Staaten, in denen der Euro offizielle Währung ist!' }, states.filter((s) => s.continents.includes('Q46') && (s.props.waehrung ?? []).some((w) => w.id === 'Q4916')).map((s) => withAliases(s)));
 addList({ id: 'grosse-laender', title: 'Länder mit über 50 Mio. Einwohnern', prompt: 'Nennt Länder mit mehr als 50 Millionen Einwohnern!' }, states.filter((s) => s.pop?.v > 50e6).map((s) => withAliases(s)));
 addList({ id: 'elemente', title: 'Chemische Elemente', prompt: 'Nennt chemische Elemente!' }, elements.map((e) => withAliases(e, e.symbol ? [e.symbol] : [])), 118);
 addList({ id: 'grossstaedte-de', title: 'Deutsche Großstädte', prompt: 'Nennt deutsche Städte mit mehr als 100.000 Einwohnern!' }, citiesDe.filter((c) => c.pop.v >= 100000).map((c) => withAliases(c)));
