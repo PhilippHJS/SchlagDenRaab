@@ -6,7 +6,7 @@
 //   ne_50m_admin_0_countries.geojson, ne_50m_lakes.geojson,
 //   ne_50m_rivers_lake_centerlines.geojson, ne_10m_admin_1_states_provinces.geojson
 //
-// Ergebnis: public/maps/world.json und public/maps/admin1.json (TopoJSON)
+// Ergebnis: maps/world.json und maps/admin1.json (TopoJSON)
 
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -15,7 +15,7 @@ import mapshaper from 'mapshaper';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.resolve(process.argv[2] ?? 'natural-earth');
-const out = path.join(ROOT, 'public/maps');
+const out = path.join(ROOT, 'maps');
 await fs.mkdir(out, { recursive: true });
 
 const f = (name) => JSON.stringify(path.join(src, name + '.geojson'));

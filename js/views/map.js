@@ -28,7 +28,7 @@ export function mapElement() {
 }
 
 function loadGeo() {
-  geoPromise ??= Promise.all([fetch('/maps/world.json').then((r) => r.json()), fetch('/maps/admin1.json').then((r) => r.json())]);
+  geoPromise ??= Promise.all([fetch('maps/world.json').then((r) => r.json()), fetch('maps/admin1.json').then((r) => r.json())]);
   return geoPromise;
 }
 

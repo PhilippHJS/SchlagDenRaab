@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize, levenshtein, buildIndex, matchAnswer } from '../server/text.js';
-import { parseGermanNumber, formatValue } from '../public/shared/format.js';
+import { normalize, levenshtein, buildIndex, matchAnswer } from '../js/core/text.js';
+import { parseGermanNumber, formatValue } from '../js/shared/format.js';
 
 test('normalize', () => {
   assert.equal(normalize('Baden-Württemberg'), 'badenwuerttemberg');

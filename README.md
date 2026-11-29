@@ -13,18 +13,35 @@ Sechs Spiele aus „Schlag den Raab“ / „Schlag den Star“ für **zwei Spiel
 
 Pro Spiel einstellbar: Gewinnpunkte („wer zuerst X Punkte hat“) und Zeitlimit. Wer anfängt, wechselt sich ab.
 
-## Starten
+## Spielen
 
-Voraussetzung: [Node.js](https://nodejs.org) ab Version 20.
+Die Seite ist eine reine statische Webseite (wie Hatz und Tank War) und läuft auf GitHub Pages:
+
+**https://philipphjs.github.io/SchlagDenRaab/**
+
+1. Seite öffnen, Namen eingeben, **Neuen Raum erstellen**.
+2. Den Einladungslink an den Gegner schicken (oder ihm den fünfstelligen Raumcode sagen).
+3. Spiel auswählen, Gewinnpunkte und Zeitlimit einstellen, starten.
+
+Wer den Raum erstellt, ist Gastgeber: In seinem Browser läuft das Spiel, seine Seite muss also offen bleiben.
+Wer neu lädt oder kurz die Verbindung verliert, landet wieder auf seinem Platz. Lädt der Gastgeber neu,
+bleibt der Raum unter demselben Code offen, das laufende Spiel beginnt aber von vorn.
+
+Die beiden Geräte finden sich über öffentliche, kostenlose Vermittler (MQTT, alles verschlüsselt) und bauen dann
+nach Möglichkeit eine direkte Verbindung (WebRTC) auf – genau wie bei Hatz. Klappt die direkte Verbindung nicht
+(manche Firmennetze), läuft das Spiel über die Vermittler weiter.
+
+### GitHub Pages einschalten (einmalig)
+
+*Settings → Pages → Build and deployment → Source: „Deploy from a branch“, Branch `main`, Ordner `/ (root)`*.
+Nach ein bis zwei Minuten ist die Seite unter der Adresse oben erreichbar.
+
+### Lokal ausprobieren
 
 ```bash
 npm install
-npm start
+npm run serve      # http://localhost:8080
 ```
-
-Dann im Browser <http://localhost:3000> öffnen, einen Raum erstellen und den Link an den Gegner schicken.
-Damit ihr übers Internet spielen könnt, muss der Server online laufen, z. B. bei [Render](https://render.com)
-(„Web Service“, Build-Befehl `npm install`, Start-Befehl `npm start`). WebSockets werden dort unterstützt.
 
 ## Woher kommen die Fragen?
 
@@ -63,12 +80,16 @@ node scripts/build-maps.mjs <ordner-mit-natural-earth-geojson>
 ## Entwicklung
 
 ```bash
-npm test          # Tests für Textabgleich, Fragengeneratoren und Spiellogik
-npm run data:build
+npm test           # Textabgleich, Fragengeneratoren, Spiellogik, Verbindungsprotokoll
+npm run test:e2e   # zwei echte Browser (Laptop + Handy), direkt und über lokale Vermittler
+npm run data:build # Pools aus den Rohdaten neu bauen
 ```
 
 Aufbau:
 
-- `server/` – HTTP + WebSocket (`index.js`), Räume (`rooms.js`), Spiele (`games/`), Fragen (`generators.js`)
-- `public/` – Oberfläche (`app.js`, `views/`), gemeinsam genutzter Code (`shared/`), Karten (`maps/`)
-- `scripts/` – Wikidata-Abruf, Pool-Aufbereitung, Kartenerzeugung
+- `index.html`, `css/`, `js/app.js` – Oberfläche, `js/views/` – Ansichten der Spiele und Karte
+- `js/core/` – Spielleiter (`host.js`), Spiele (`games/`), Fragen aus den Datenpools (`generators.js`), Freitext-Abgleich (`text.js`)
+- `js/client.js` – Seite eines Spielers (Befehle werden nummeriert und bis zur Bestätigung wiederholt)
+- `js/net.js` – Verbindung über Vermittler und WebRTC (aus Hatz übernommen)
+- `data/pools/` – Datenpools, `maps/` – Kartenumrisse, `vendor/` – Leaflet, TopoJSON, MQTT.js
+- `scripts/` – Wikidata-Abruf, Pool-Aufbereitung, Kartenerzeugung, lokaler Webserver

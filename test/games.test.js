@@ -1,9 +1,13 @@
 // Prüft Fragengeneratoren und Spiellogik mit den echten Datenpools.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DATA } from '../server/data.js';
-import { schaetzenQuestion, sortierenQuestion, zuordnenQuestion, stimmtsQuestion, placeQuestion, listQuestion, availableMaps } from '../server/generators.js';
-import { GAMES } from '../server/games/index.js';
+import fs from 'node:fs';
+import { DATA, setData } from '../js/core/data.js';
+import { schaetzenQuestion, sortierenQuestion, zuordnenQuestion, stimmtsQuestion, placeQuestion, listQuestion, availableMaps } from '../js/core/generators.js';
+import { GAMES } from '../js/core/games/index.js';
+
+const read = (name) => JSON.parse(fs.readFileSync(new URL(`../data/pools/${name}.json`, import.meta.url), 'utf8'));
+setData({ facts: read('facts'), places: read('places'), pairs: read('pairs'), lists: read('lists') });
 
 const hasData = DATA.facts.categories.length > 0;
 const opts = { skip: !hasData && 'keine Datenpools vorhanden' };

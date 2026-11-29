@@ -39,6 +39,8 @@ button:disabled { cursor: default; opacity: 0.45; }
 .brand h1 span { color: var(--accent); }
 .brand .code { margin-left: auto; font-size: 13px; color: var(--muted); }
 .brand .code b { color: var(--text); letter-spacing: 2px; }
+.net-note.warn { color: var(--accent2); font-weight: 700; }
+@media (max-width: 560px) { .brand { flex-wrap: wrap; } .brand .code { margin-left: 0; width: 100%; } }
 
 /* ---------- Bausteine ---------- */
 .panel { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }

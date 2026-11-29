@@ -1,8 +1,8 @@
 // Erzeugt Fragen aus den Datenpools. Jede Funktion bekommt ein Set `used`, in dem bereits
 // gestellte Fragen eines Raums stehen, damit sich nichts wiederholt.
 import { DATA } from './data.js';
-import { MAPS, haversineKm, inBounds } from '../public/shared/maps.js';
-import { formatValue } from '../public/shared/format.js';
+import { MAPS, haversineKm, inBounds } from '../shared/maps.js';
+import { formatValue } from '../shared/format.js';
 
 export const rnd = (n) => Math.floor(Math.random() * n);
 export const pick = (arr) => arr[rnd(arr.length)];
@@ -156,6 +156,9 @@ export function sortierenQuestion(used) {
 
 // ---------------------------------------------------------------- Wo liegt das?
 const mapPlaceCache = new Map();
+export function clearCaches() {
+  mapPlaceCache.clear();
+}
 export function placesForMap(mapId) {
   if (mapPlaceCache.has(mapId)) return mapPlaceCache.get(mapId);
   const map = MAPS[mapId];

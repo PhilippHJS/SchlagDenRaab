@@ -1,8 +1,8 @@
 // Spiele, bei denen beide gleichzeitig (verdeckt) antworten: Schätzen, Stimmt's?, Wo liegt das?
 import { Match } from './base.js';
 import { schaetzenQuestion, stimmtsQuestion, placeQuestion } from '../generators.js';
-import { parseGermanNumber } from '../../public/shared/format.js';
-import { haversineKm } from '../../public/shared/maps.js';
+import { parseGermanNumber } from '../../shared/format.js';
+import { haversineKm } from '../../shared/maps.js';
 
 class SimultaneousMatch extends Match {
   startRound() {
