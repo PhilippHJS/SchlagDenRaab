@@ -49,6 +49,7 @@ Bei **Wer weiß mehr?** werden Freitext-Antworten mit Aliasnamen aus Wikidata (d
 Tippfehler-Toleranz geprüft. Lehnt der Computer eine Antwort ab, entscheidet der Gegner per Einspruch, ob sie trotzdem zählt.
 
 Nur einzelne Datensätze neu laden: Namen (eine Zeile je Datensatz) in `scripts/wikidata/ONLY` eintragen und pushen.
+Ein manueller Start über *Run workflow* lädt immer alle Datensätze.
 
 ## Karten
 

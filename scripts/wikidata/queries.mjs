@@ -15,7 +15,8 @@
 //   string       Zeichenkette
 //   coord        Koordinate
 
-const SETTLEMENT = 'FILTER EXISTS { ?i wdt:P31/wdt:P279* wd:Q486972 }';
+// Städte über ihre direkten Klassen (Unterklassen-Pfade sind auf dem Wikidata-Server zu langsam)
+const CITY_CLASSES = 'wd:Q515 wd:Q1549591 wd:Q1637706 wd:Q5119 wd:Q200250';
 
 const STATES = `
   ?i wdt:P297 ?iso .
@@ -88,22 +89,24 @@ export const DATASETS = [
   // ---------- Städte ----------
   {
     name: 'staedte_welt',
-    base: `{ SELECT DISTINCT ?i WHERE { ?i wdt:P1082 ?p . FILTER(?p >= 250000) } } ${SETTLEMENT}`,
+    base: `VALUES ?cls { ${CITY_CLASSES} } ?i wdt:P31 ?cls ; wdt:P1082 ?p . FILTER(?p >= 250000)`,
     minSitelinks: 30,
     props: { einwohner: POP, coord: COORD, land: COUNTRY },
   },
   {
     name: 'staedte_de',
-    base: `{ SELECT DISTINCT ?i WHERE { ?i wdt:P17 wd:Q183 ; wdt:P1082 ?p . FILTER(?p >= 20000) } } ${SETTLEMENT}`,
+    // Stadt in Deutschland, kreisfreie Stadt, Großstadt
+    base: 'VALUES ?cls { wd:Q42744322 wd:Q22865 wd:Q1549591 } ?i wdt:P31 ?cls ; wdt:P17 wd:Q183 ; wdt:P1082 ?p . FILTER(?p >= 20000)',
     minSitelinks: 0,
     aliases: true,
     props: { einwohner: POP, coord: COORD, kfz: { p: 'P395', kind: 'string' } },
   },
   {
     name: 'staedte_laender',
-    base: `{ SELECT DISTINCT ?i WHERE {
-        VALUES ?c { wd:Q30 wd:Q142 wd:Q38 wd:Q29 wd:Q145 wd:Q40 wd:Q39 }
-        ?i wdt:P17 ?c ; wdt:P1082 ?p . FILTER(?p >= 60000) } } ${SETTLEMENT}`,
+    // zusätzlich Gemeinde-Klassen von FR, IT, ES, US, AT, CH sowie „town“
+    base: `VALUES ?c { wd:Q30 wd:Q142 wd:Q38 wd:Q29 wd:Q145 wd:Q40 wd:Q39 }
+      VALUES ?cls { ${CITY_CLASSES} wd:Q3957 wd:Q484170 wd:Q747074 wd:Q2074737 wd:Q1093829 wd:Q70208 wd:Q667509 }
+      ?i wdt:P31 ?cls ; wdt:P17 ?c ; wdt:P1082 ?p . FILTER(?p >= 60000)`,
     minSitelinks: 20,
     props: { einwohner: POP, coord: COORD, land: COUNTRY },
   },

@@ -218,7 +218,8 @@ async function fetchDataset(ds, log) {
 async function main() {
   await fs.mkdir(RAW_DIR, { recursive: true });
   let only = process.argv.slice(2);
-  if (!only.length) {
+  // Bei manuellem Start in GitHub („Run workflow“) immer alles laden, sonst ONLY beachten
+  if (!only.length && process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch') {
     try {
       only = (await fs.readFile(path.join(ROOT, 'scripts/wikidata/ONLY'), 'utf8'))
         .split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#'));

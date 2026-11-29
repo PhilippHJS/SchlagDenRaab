@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const POOL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/pools');
+const POOL_DIR = process.env.POOL_DIR ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/pools');
 
 function load(name, fallback) {
   try {

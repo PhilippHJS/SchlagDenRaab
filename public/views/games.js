@@ -278,14 +278,14 @@ function sortieren(match, ctx) {
   const parts = [h('div.panel.question', h('div.cat', match.category), h('div.text', { style: { fontWeight: 800 } }, match.prompt))];
   if (match.phase === 'play') {
     parts.push(turnStatus(match, ctx), timer(match));
-    if (myTurn) parts.push(h('div.status.small', sel ? 'Jetzt die Stelle in der Liste antippen.' : 'Wähle rechts einen Begriff aus.'));
+    if (myTurn) parts.push(h('div.status.small', sel ? 'Jetzt die Stelle in der Liste antippen.' : 'Wähle einen Begriff aus „Noch einzusortieren“.'));
   }
   parts.push(
     h(
       'div.sort-wrap',
       h('div.panel', h('div.sort-list', listEls)),
       h(
-        'div.panel',
+        'div.panel.pool-panel',
         match.phase === 'play'
           ? [h('h2', `Noch einzusortieren (${match.pool.length})`), pool, myTurn ? h('div.next-row', h('button.btn.ghost.small', { onclick: () => confirm('Wirklich aufgeben? Dann bekommt dein Gegner den Punkt.') && ctx.action({ type: 'giveup' }) }, 'Aufgeben')) : null]
           : [
